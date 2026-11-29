@@ -19,13 +19,13 @@ npm run test:e2e
 
 ## 页面和内容
 
-- `/` 个人首页；`/projects/` 作品目录；`/about/` 个人资料与联系。
+- `/` 以 Flash 一闪的 Android 实际界面作作品封面，后续展示 Cloud Republic、DHGT 与近期写作；`/projects/` 为完整作品目录，`/about/` 为个人资料与联系。
 - `/flash/`、`/republica/`、`/dhgt/`：独立产品和社团页面。
 - `/blog/` 写作列表；`/blog/<ID>/` 预渲染文章；`/updates/` 项目动态。
 - `/blog-admin/` 文章导入工具：仅在本地 `npm run dev` 时可用；线上构建只输出说明页（noindex，不进入导航或 sitemap）。
 - 英文站位于 `/en/` 下，路由与中文一一对应（如 `/en/about/`、`/en/blog/<ID>/`），并有独立的 `/en/rss.xml` 与 `/en/search-index.json`。
 - `src/content/posts/*.md` 文章；`src/data/` 中的项目、动态和个人资料为 CMS 内容源。
-- `src/components/` 与 `src/layouts/` 共享 UI；`src/styles/` 包含设计变量、基础、组件及页面样式；`src/scripts/` 按交互划分。
+- 站点外壳加载公共设计变量、导航和交互样式；产品页、品牌页、文章阅读和筛选界面各自引入所需规则。中英文 RSS 与搜索索引统一由 `src/data/writing-endpoints.ts` 生成。
 
 中文为默认语言（`/`），英文为独立静态页面（`/en/`）；语言由 URL 决定，语言切换按钮跳转到对应语言的同一页面，并保留 query 与 hash，禁用 JavaScript 时同样可用。页面输出 `hreflang` 与 canonical，sitemap 含语言互链。`site-theme` 保存主题偏好，首次跟随系统。主要内容与导航在禁用 JavaScript 时也能访问。页面间导航使用 View Transitions 淡入淡出，滚动进场动画仅在启用 JavaScript 且未开启减弱动态效果时生效。从写作列表打开文章时，文章层带骨架从右侧推入，随后标题由低处逐字浮现并上移、封面图自下而上展开、正文淡入（`src/scripts/article-open.ts`）；开启减弱动态效果时直接显示完整文章。首页、作品页的大图经构建管线生成 AVIF/WebP 多尺寸。部分交互（如主题切换、复制邮箱成功）在支持 `navigator.vibrate` 的设备上提供短振动反馈，属于渐进增强；iOS 与鸿蒙等环境待真机验证，视觉与文本反馈始终保留。非中文浏览器首次访问时显示 English hint，可一键前往英文首页或关闭，不影响默认中文内容。
 

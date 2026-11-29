@@ -2,12 +2,13 @@
 import Text from './Text.astro';
 import { updates } from '../data/content';
 import { hrefFor, type Locale } from '../i18n';
+import '../styles/dhgt-brand.css';
 const { items = updates, filtered = false } = Astro.props;
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const names: Record<string, string> = {
-  flash: 'Flash',
+  flash: 'Flash 一闪',
   republica: 'Cloud Republic',
-  website: 'Website',
+  website: locale === 'zh' ? '网站' : 'Website',
   dhgt: 'DHGT',
 };
 function normalize(href: string) {

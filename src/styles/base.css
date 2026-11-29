@@ -139,12 +139,6 @@ ol {
   gap: 12px;
   flex-wrap: wrap;
 }
-.form-actions {
-  margin-top: 24px;
-}
-.form-label {
-  font-size: 13px;
-}
 .btn {
   min-height: 48px;
   display: inline-flex;
@@ -268,8 +262,7 @@ main:focus-visible {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .icon-button:hover,
-  .filter-chips button:hover {
+  .icon-button:hover {
     transform: none;
   }
 }
@@ -280,10 +273,6 @@ main:focus-visible {
       animation: none;
     }
   }
-}
-
-.article-aside {
-  overflow-wrap: anywhere;
 }
 
 .mt-sm {
@@ -333,4 +322,7 @@ main:focus-visible {
     order: 3;
     box-shadow: none !important;
   }
+}
+figure {
+  margin: 0;
 }

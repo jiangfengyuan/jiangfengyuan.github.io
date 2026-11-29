@@ -1,0 +1,104 @@
+.form-actions {
+  margin-top: 24px;
+}
+.form-label {
+  font-size: 13px;
+}
+.import-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+}
+.form-field {
+  margin-bottom: 20px;
+}
+.form-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  margin-bottom: 8px;
+}
+.form-field input,
+.form-field textarea,
+.form-field select {
+  width: 100%;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+.form-field input:focus-visible,
+.form-field textarea:focus-visible,
+.form-field select:focus-visible,
+.editor:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
+}
+.editor {
+  min-height: 300px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  outline-offset: 4px;
+}
+.editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+}
+.editor img {
+  max-height: 240px;
+  object-fit: contain;
+}
+.editor pre {
+  white-space: pre-wrap;
+}
+.editor table {
+  display: block;
+  overflow-x: auto;
+}
+.import-preview {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  max-height: 760px;
+  overflow: auto;
+  position: sticky;
+  top: 110px;
+}
+.import-preview .eyebrow {
+  margin-bottom: 24px;
+}
+.import-message {
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 16px;
+  min-height: 24px;
+}
+.import-help {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.import-output {
+  margin-top: 28px;
+}
+.import-output textarea {
+  min-height: 250px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .import-grid {
+    grid-template-columns: 1fr;
+  }
+  .import-preview {
+    position: static;
+    padding: 20px;
+  }
+}

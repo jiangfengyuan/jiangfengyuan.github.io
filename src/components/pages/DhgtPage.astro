@@ -37,7 +37,7 @@ const { activities, gallery } = club;
       <section class="club-hero">
         <div class="club-banner" data-brand="dhgt" data-shared-media="dhgt">
           <!-- Speed bands from the DHGT Cover; the photo sits in the slanted slab. -->
-          <div class="club-speed">
+          <div class="club-speed" data-scroll-sequence data-scroll-key="dhgt-speed" data-scroll-onload>
             <div class="club-slab">
               <Picture
                 fallbackFormat="webp"
@@ -51,10 +51,14 @@ const { activities, gallery } = club;
                 decoding="async"
               />
             </div>
-            <span class="club-band club-band--cyan" aria-hidden="true"></span>
-            <span class="club-band club-band--cyan-bi" aria-hidden="true"></span>
-            <span class="club-band club-band--red" aria-hidden="true"></span>
-            <span class="club-band club-band--cream" aria-hidden="true"></span>
+            {['cyan', 'cyan-bi', 'red', 'cream'].map((color) => (
+              <span
+                class={`club-band club-band--${color}`}
+                aria-hidden="true"
+                data-scroll-step
+                data-scroll-effect="settle"
+              ></span>
+            ))}
           </div>
           <div class="club-copy">
             <img

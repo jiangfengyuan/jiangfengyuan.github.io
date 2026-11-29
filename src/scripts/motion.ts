@@ -3,6 +3,8 @@ import type {
   TransitionBeforeSwapEvent,
 } from 'astro:transitions/client';
 
+import { pathForLocale } from '../i18n';
+
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const running = new Set<Animation>();
 let view: ViewTransition | undefined;
@@ -10,7 +12,11 @@ let revision = 0;
 let navigating = false;
 let named: HTMLElement[] = [];
 let pendingUpdate: (() => void) | undefined;
-export const motionAllowed = () => !reduce.matches && !navigating;
+export const motionAllowed = () =>
+  !reduce.matches &&
+  !document.hidden &&
+  !navigating &&
+  typeof Element.prototype.animate === 'function';
 export function animate(el: Element, frames: Keyframe[], options: KeyframeAnimationOptions = {}) {
   if (!motionAllowed()) return undefined;
   const a = el.animate(frames, {
@@ -137,80 +143,224 @@ export function animateResults(rows: HTMLElement[]) {
       );
     });
 }
-let shared = '';
-let languageScrollRatio: number | undefined;
+// The detail entry remembers exactly which card or CTA opened it. On popstate the
+// browser has already selected the destination entry, so retain the displayed
+// entry's origin separately until Astro swaps the DOM.
+interface ProjectOrigin {
+  listing: string;
+  detail: string;
+  key: string;
+  trigger: boolean;
+}
+interface PageNavigation {
+  signal: AbortSignal;
+  project?: ProjectOrigin;
+  recordOrigin: boolean;
+  returning: boolean;
+  returnScroll?: number;
+  language: boolean;
+  readingProgress?: number;
+  swapped: boolean;
+  images: HTMLElement[];
+  transition?: ViewTransition;
+}
+
+function entryOrigin(): ProjectOrigin | undefined {
+  const value = history.state?.portfolioProjectOrigin;
+  if (
+    value &&
+    typeof value.listing === 'string' &&
+    typeof value.detail === 'string' &&
+    typeof value.key === 'string' &&
+    typeof value.trigger === 'boolean'
+  )
+    return value;
+}
+
+let displayedOrigin = entryOrigin();
+let pageNavigation: PageNavigation | undefined;
+export function afterPageTransition(): Promise<void> {
+  return (
+    pageNavigation?.transition?.finished.then(
+      () => {},
+      () => {},
+    ) ?? Promise.resolve()
+  );
+}
+
+function projectSelector(
+  project: ProjectOrigin,
+  attr: 'shared-link' | 'shared-media' | 'shared-trigger',
+) {
+  return `[data-${attr}="${CSS.escape(project.key)}"]`;
+}
+
+function nameImage(doc: Document, navigation: PageNavigation, detail: boolean) {
+  if (!navigation.project) return;
+  const selector = projectSelector(navigation.project, detail ? 'shared-media' : 'shared-link');
+  const image = doc.querySelector<HTMLElement>(selector + ' img');
+  if (image) {
+    image.style.viewTransitionName = 'project-visual';
+    navigation.images.push(image);
+  }
+  return image;
+}
+
+function clearPageVisual(navigation: PageNavigation, skip = false) {
+  if (skip && navigation.transition) {
+    // Skipping before the snapshots are ready rejects the native ready promise.
+    navigation.transition.ready.catch(() => {});
+    navigation.transition.skipTransition();
+  }
+  navigation.images.forEach((image) => image.style.removeProperty('view-transition-name'));
+  navigation.images.length = 0;
+  navigation.transition = undefined;
+  if (pageNavigation === navigation && document.documentElement.dataset.motion !== 'theme') {
+    delete document.documentElement.dataset.motion;
+    delete document.documentElement.dataset.direction;
+  }
+}
+
+const pageMotionAvailable = () =>
+  !document.hidden && !reduce.matches && typeof document.startViewTransition === 'function';
+
+function interruptPage() {
+  if (pageNavigation) clearPageVisual(pageNavigation, true);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) interruptPage();
+});
+reduce.addEventListener('change', () => {
+  if (reduce.matches) interruptPage();
+});
+
 document.addEventListener('astro:before-preparation', (e) => {
   const event = e as TransitionBeforePreparationEvent;
+  interruptPage();
   cancel();
   navigating = true;
-  shared = '';
-  languageScrollRatio = undefined;
-  document.documentElement.dataset.direction = event.direction;
-  if (event.sourceElement?.closest<HTMLElement>('[data-lang-link], [data-lang-hint-link]')) {
-    document.documentElement.dataset.motion = 'language';
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    languageScrollRatio = window.scrollY / maxScroll;
+  const from = event.from.pathname;
+  const to = event.to.pathname;
+  const clicked = event.sourceElement?.closest<HTMLElement>(
+    '[data-shared-link], [data-shared-trigger]',
+  );
+  const key = clicked?.dataset.sharedLink ?? clicked?.dataset.sharedTrigger;
+  const traversing = event.navigationType === 'traverse';
+  // Language history has no source element. Match translated versions of the
+  // same route without mistaking, for example, /ar/dhgt/ → /en/projects/ for it.
+  const language =
+    !!event.sourceElement?.closest('[data-lang-link], [data-lang-hint-link]') ||
+    (from !== to && pathForLocale(from, 'zh') === pathForLocale(to, 'zh'));
+  const recordOrigin = !!key && !traversing && !language;
+  const returning =
+    traversing && displayedOrigin?.detail === from && displayedOrigin.listing === to;
+  let project: ProjectOrigin | undefined;
+  if (recordOrigin && key) {
+    project = { listing: from, detail: to, key, trigger: !!clicked?.dataset.sharedTrigger };
+  } else if (!language && returning) {
+    project = displayedOrigin;
+  } else if (!language && traversing) {
+    const target = entryOrigin();
+    if (target?.listing === from && target.detail === to) project = target;
   }
-  const link = event.sourceElement?.closest<HTMLElement>('[data-shared-link]');
-  const key = link?.dataset.sharedLink;
-  const image = link?.querySelector<HTMLElement>('img');
-  if (key && image && !reduce.matches) {
-    shared = key;
-    image.style.viewTransitionName = 'project-visual';
+  const navigation: PageNavigation = {
+    signal: event.signal,
+    project,
+    returning,
+    returnScroll:
+      returning && typeof history.state?.scrollY === 'number' ? history.state.scrollY : undefined,
+    recordOrigin,
+    language,
+    swapped: false,
+    images: [],
+    readingProgress:
+      language && !traversing
+        ? scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
+        : undefined,
+  };
+  pageNavigation = navigation;
+  if (pageMotionAvailable()) {
+    document.documentElement.dataset.direction = event.direction;
+    if (language) document.documentElement.dataset.motion = 'language';
+    else if (nameImage(document, navigation, returning))
+      document.documentElement.dataset.motion = 'project';
   }
   event.signal.addEventListener(
     'abort',
     () => {
-      navigating = false;
+      clearPageVisual(navigation, true);
+      if (pageNavigation === navigation) navigating = false;
     },
     { once: true },
   );
 });
+
 document.addEventListener('astro:before-swap', (e) => {
   const event = e as TransitionBeforeSwapEvent;
-  event.newDocument.documentElement.dataset.direction = event.direction;
-  // A preserved hash must not start a smooth scroll that overrides restoration.
-  if (languageScrollRatio !== undefined)
-    event.newDocument.documentElement.style.scrollBehavior = 'auto';
-  const key =
-    shared ||
-    ['republica', 'dhgt', 'flash'].find((id) => event.from.pathname === '/' + id + '/') ||
-    '';
-  if (!key || reduce.matches) return;
-  const oldImage = document.querySelector<HTMLImageElement>(`[data-shared-media="${key}"] img`);
-  const nextImage = event.newDocument.querySelector<HTMLImageElement>(
-    `[data-shared-media="${key}"] img, [data-shared-link="${key}"] img`,
-  );
-  if (nextImage) {
-    nextImage.style.viewTransitionName = 'project-visual';
-    if (!shared && oldImage) oldImage.style.viewTransitionName = 'project-visual';
+  const navigation = pageNavigation;
+  if (!navigation || navigation.signal !== event.signal) return;
+  const root = event.newDocument.documentElement;
+  if (navigation.readingProgress !== undefined) root.style.scrollBehavior = 'auto';
+  if (!pageMotionAvailable()) {
+    event.viewTransition.ready.catch(() => {});
+    event.viewTransition.skipTransition();
+    clearPageVisual(navigation);
+    return;
   }
+  root.dataset.direction = event.direction;
+  if (navigation.language) root.dataset.motion = 'language';
+  else if (
+    navigation.images.length &&
+    nameImage(event.newDocument, navigation, !navigation.returning)
+  ) {
+    root.dataset.motion = 'project';
+  }
+  navigation.transition = event.viewTransition;
+  event.viewTransition.finished.then(
+    () => clearPageVisual(navigation),
+    () => clearPageVisual(navigation),
+  );
 });
-function restoreLanguageScroll(ratio: number) {
-  // Restore after ClientRouter's scroll reset, before the new page is painted.
-  // Translations can have different heights, so keep the same reading progress.
-  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  const y = ratio * maxScroll;
-  window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+
+function restoreReadingProgress(ratio: number) {
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  window.scrollTo({ top: ratio * maxScroll, left: 0, behavior: 'instant' });
 }
 document.addEventListener('astro:after-swap', () => {
-  // Let other swap handlers restore the JS-enabled responsive navigation first.
-  queueMicrotask(() => {
-    if (languageScrollRatio !== undefined) restoreLanguageScroll(languageScrollRatio);
-  });
-});
-document.addEventListener('astro:page-load', () => {
-  navigating = false;
-  const ratio = languageScrollRatio;
-  languageScrollRatio = undefined;
-  // Page initialization can change layout (mobile navigation and language hint).
+  const navigation = pageNavigation;
+  if (!navigation || navigation.signal.aborted) return;
+  navigation.swapped = true;
+  if (navigation.recordOrigin && history.state) {
+    history.replaceState({ ...history.state, portfolioProjectOrigin: navigation.project }, '');
+  }
+  displayedOrigin = entryOrigin();
+  const ratio = navigation.readingProgress;
   if (ratio !== undefined)
     queueMicrotask(() => {
-      restoreLanguageScroll(ratio);
-      document.documentElement.style.removeProperty('scroll-behavior');
+      if (!navigation.signal.aborted) restoreReadingProgress(ratio);
     });
-  delete document.documentElement.dataset.motion;
-  document
-    .querySelectorAll<HTMLElement>('[style*="project-visual"]')
-    .forEach((el) => el.style.removeProperty('view-transition-name'));
+});
+document.addEventListener('astro:page-load', () => {
+  const navigation = pageNavigation;
+  if (!navigation?.swapped) return;
+  navigating = false;
+  queueMicrotask(() => {
+    if (navigation.signal.aborted || pageNavigation !== navigation) return;
+    if (navigation.readingProgress !== undefined) {
+      restoreReadingProgress(navigation.readingProgress);
+      document.documentElement.style.removeProperty('scroll-behavior');
+    }
+    if (navigation.returning && navigation.project) {
+      const attr = navigation.project.trigger ? 'shared-trigger' : 'shared-link';
+      // Astro first restores scroll on the static markup. A rehydrated header
+      // or language hint can change the maximum height, especially on mobile.
+      if (navigation.returnScroll !== undefined && scrollY !== navigation.returnScroll) {
+        window.scrollTo({ top: navigation.returnScroll, behavior: 'instant' });
+      }
+      // Give the actual originating link focus without moving the page again.
+      document
+        .querySelector<HTMLElement>(projectSelector(navigation.project, attr))
+        ?.focus({ preventScroll: true });
+    }
+  });
 });

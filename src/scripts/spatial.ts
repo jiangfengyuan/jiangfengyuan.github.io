@@ -1,4 +1,5 @@
-import { animate, motionAllowed } from './motion';
+import { motionAllowed } from './motion';
+import { initScrollReveals } from './scroll-reveals';
 interface Segment {
   x: number;
   y: number;
@@ -108,57 +109,5 @@ export function initSpatial(signal: AbortSignal) {
     });
   });
   document.addEventListener('site:motion', () => tilted.forEach(reset), { signal });
-  const rawMotionEnter = getComputedStyle(document.documentElement)
-    .getPropertyValue('--motion-enter')
-    .trim();
-  const motionEnter = rawMotionEnter.endsWith('ms')
-    ? parseFloat(rawMotionEnter)
-    : parseFloat(rawMotionEnter) * 1000;
-  const observed = [
-    ...document.querySelectorAll<HTMLElement>(
-      '.section-heading,.project-card,.feature,.platform-card,.update-row,.club-visual,.metric,.qr-panel',
-    ),
-  ];
-  const entering = new Map<Element, Animation>();
-  const observer = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((entry) => {
-        const current = entering.get(entry.target);
-        if (!entry.isIntersecting) {
-          current?.pause();
-          return;
-        }
-        if (current) {
-          current.play();
-          return;
-        }
-        const i = observed.indexOf(entry.target as HTMLElement);
-        const a = animate(
-          entry.target,
-          [
-            { opacity: 0.1, transform: 'translateY(8px)' },
-            { opacity: 1, transform: 'none' },
-          ],
-          { duration: Math.min(motionEnter || 400, 400), delay: Math.min(160, (i % 6) * 30) },
-        );
-        if (a) {
-          entering.set(entry.target, a);
-          a.finished
-            .catch(() => {})
-            .finally(() => {
-              entering.delete(entry.target);
-              observer.unobserve(entry.target);
-            });
-        } else observer.unobserve(entry.target);
-      }),
-    { threshold: 0.08 },
-  );
-  observed.forEach((el) => {
-    if (el.getBoundingClientRect().top > innerHeight) observer.observe(el);
-  });
-  signal.addEventListener('abort', () => {
-    observer.disconnect();
-    entering.forEach((a) => a.cancel());
-    entering.clear();
-  });
+  initScrollReveals(signal);
 }

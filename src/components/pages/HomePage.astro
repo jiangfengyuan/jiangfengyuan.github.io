@@ -1,17 +1,23 @@
 ---
+import { getImage } from 'astro:assets';
+import flashPreview from '../../../public/assets/flash/home.webp';
 import Base from '../../layouts/Base.astro';
 import Text from '../Text.astro';
 import Icon from '../Icon.astro';
-import SectionHeading from '../SectionHeading.astro';
 import ProjectCard from '../ProjectCard.astro';
 import PostList from '../PostList.astro';
 import UpdateList from '../UpdateList.astro';
-import { Picture } from 'astro:assets';
-import heroGame from '../../assets/republica/start-screen.png';
 import { profile, projects, updates, publishedPosts } from '../../data/content';
 import { hrefFor, type Locale } from '../../i18n';
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
+const flash = projects.find((project) => project.id === 'flash')!;
 const posts = await publishedPosts(locale);
+const otherProjects = projects.filter((project) => project.id !== flash.id);
+const coverSizes = '(max-width: 680px) 24vw, (max-width: 1280px) 17vw, 220px';
+// CMS editors can replace the preview with another uploaded asset.
+const cover = flash.image === '/assets/flash/home.webp'
+  ? await getImage({ src: flashPreview, format: 'webp', quality: 86, widths: [160, 240, 320, 420, 540], sizes: coverSizes })
+  : undefined;
 ---
 
 <Base
@@ -19,174 +25,473 @@ const posts = await publishedPosts(locale);
   titleEn="Hayden — Projects, writing & everyday life"
   active="home"
 >
-  <div class="container">
-    <section id="home" class="home-hero">
-      <div class="hero-copy">
-        <p class="eyebrow">A SMALL CORNER OF THE INTERNET</p>
-        <h1 class="pre-line">
-          <Text text={profile.intro} />
-        </h1>
-        <p>
-          <Text text={profile.description} />
+  <div class="container portfolio">
+    <section class="cover" id="home" aria-labelledby="cover-title">
+      <div class="cover-copy hero-copy">
+        <p class="byline">
+          <span>{profile.name}</span>
+          <span class="byline-rule" aria-hidden="true"></span>
+          <Text text={profile.role} />
         </p>
-        <div class="actions">
-          <a class="btn primary" href={hrefFor('/projects/', locale)}>
-            <Text text={{ zh: '看看我的作品', en: 'Explore my projects' }} />
-            <Icon />
-          </a>
-          <a class="btn" href={hrefFor('/blog/', locale)}>
-            <Text text={{ zh: '读一些文字', en: 'Read my writing' }} />
-            <Icon name="arrow" />
-          </a>
-        </div>
-        <div class="hero-footnote">
+        <h1 id="cover-title">
+          Flash <span lang="zh-CN">一闪</span>
+        </h1>
+        <p class="cover-subtitle">
+          <Text text={flash.subtitle} />
+        </p>
+        <p class="cover-summary">
           <Text
             text={{
-              zh: '学生 / 独立开发者 / 始终好奇',
-              en: 'STUDENT / INDIE DEVELOPER / ALWAYS CURIOUS',
+              zh: '把灵感、心情和待办写在一起，在自己的设备上回看每一天。',
+              en: 'A native app for notes, moods and tasks. Capture a thought and revisit your days on your own device.',
             }}
           />
+        </p>
+        <div class="cover-actions">
+          <a class="cover-primary" href={hrefFor(flash.href, locale)} data-shared-trigger="flash">
+            <Text text={{ zh: '探索 Flash 一闪', en: 'Explore Flash' }} />
+            <Icon />
+          </a>
+          <a class="folio-link" href={hrefFor('/projects/', locale)}>
+            <Text text={{ zh: '全部作品', en: 'All projects' }} />
+            <Icon size={16} />
+          </a>
         </div>
       </div>
-      <div class="hero-board dot-field glass glass-strong" data-tilt>
-        <span class="board-note" aria-hidden="true">
-          IDEAS → LITTLE THINGS THAT WORK
-        </span>
-        <span class="board-label" aria-hidden="true">
-          make.
-          <br />
-          play.
-          <br />
-          repeat.
-        </span>
+      <figure class="cover-figure">
         <a
-          href={hrefFor('/republica/', locale)}
-          class="board-game"
-          data-shared-link="republica"
-          aria-label="Cloud Republic"
-        >
-          <Picture
-            fallbackFormat="webp"
-            src={heroGame}
-            alt={
-              locale === 'zh' ? 'Cloud Republic 游戏开始界面' : 'Cloud Republic game start screen'
-            }
-            widths={[480, 720, 960]}
-            sizes="(max-width: 600px) 66vw, (max-width: 850px) 90vw, 480px"
-            formats={['avif', 'webp']}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </a>
-        <a
-          href={hrefFor('/flash/', locale)}
-          class="board-phone"
+          class="cover-art hero-board"
+          data-tilt
           data-shared-link="flash"
-          aria-label="Flash 一闪"
+          href={hrefFor(flash.href, locale)}
+          aria-label={flash.name}
         >
-          <img
-            src="/assets/flash/home.webp"
-            alt={
-              locale === 'zh' ? 'Flash Android 快速记录界面' : 'Flash Android quick capture screen'
-            }
-            width="540"
-            height="1200"
-            fetchpriority="auto"
-            decoding="async"
-          />
+          <div class="cover-sheet" aria-hidden="true">
+            <span class="cover-leaf cover-leaf-back" data-cover-piece></span>
+            <span class="cover-leaf cover-leaf-front"></span>
+          </div>
+          <div class="cover-device">
+            <img
+              src={cover?.src ?? flash.image}
+              srcset={cover?.srcSet.attribute}
+              sizes={cover ? coverSizes : undefined}
+              width="540"
+              height="1200"
+              alt={flash.imageAlt[locale === 'en' ? 'en' : 'zh']}
+              fetchpriority="high"
+              decoding="async"
+            />
+          </div>
         </a>
-        <span class="board-stamp glass" aria-hidden="true">
-          ✳ made with curiosity
-        </span>
-      </div>
+        <figcaption>
+          <Text text={{ zh: 'Android 开发预览', en: 'Android development preview' }} />
+          <Text text={flash.status} />
+        </figcaption>
+      </figure>
     </section>
-    <div class="hero-bottom">
-      <div>
-        <span>01 / NATIVE APPS</span>
-        <span>02 / GAMES & EXPERIMENTS</span>
-        <span>03 / WRITING & LIFE</span>
+
+    <section id="projects" class="work-shelf" data-scroll-sequence="portfolio" data-scroll-key="works">
+      <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
+      <div class="folio-heading">
+        <h2>
+          <Text text={{ zh: '更多作品', en: 'More work' }} />
+        </h2>
+        <a class="folio-link" href={hrefFor('/projects/', locale)}>
+          <Text text={{ zh: '作品目录', en: 'Project index' }} />
+          <Icon size={16} />
+        </a>
       </div>
-      <span>DESIGNED TO KEEP GROWING ↙</span>
-    </div>
-    <section id="projects" class="section">
-      <SectionHeading
-        eyebrow={{ zh: '精选项目 / SELECTED PROJECTS', en: 'SELECTED PROJECTS / 01' }}
-        title={{ zh: '小小想法，慢慢成形。', en: 'Small ideas, taking shape.' }}
-        href="/projects/"
-        label={{ zh: '全部作品', en: 'All projects' }}
-      />
-      <div class="project-grid">
-        {projects
-          .filter((p) => p.id !== 'dhgt')
-          .map((p) => (
-            <ProjectCard project={p} />
-          ))}
-      </div>
+      {otherProjects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
     </section>
-    <section class="section section-bordered">
-      <SectionHeading
-        eyebrow={{ zh: '文字与思考 / WRITING', en: 'WRITING / 02' }}
-        title={{ zh: '写下热爱，也记录过程。', en: 'Notes on things I care about.' }}
-        href="/blog/"
-        label={{ zh: '全部文章', en: 'All writing' }}
-      />
+
+    <section class="portfolio-band" aria-labelledby="writing-heading" data-scroll-sequence="portfolio" data-scroll-key="writing">
+      <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
+      <div class="folio-heading">
+        <h2 id="writing-heading">
+          <Text text={{ zh: '近期写作', en: 'Recent writing' }} />
+        </h2>
+        <a class="folio-link" href={hrefFor('/blog/', locale)}>
+          <Text text={{ zh: '全部文章', en: 'All writing' }} />
+          <Icon size={16} />
+        </a>
+      </div>
       <PostList posts={posts.slice(0, 3)} />
     </section>
-    <section class="section">
-      <SectionHeading
-        eyebrow={{ zh: '持续生长 / IN PROGRESS', en: 'IN PROGRESS / 03' }}
-        title={{ zh: '最近在忙些什么。', en: 'A little progress, lately.' }}
-        href="/updates/"
-        label={{ zh: '全部动态', en: 'All updates' }}
-      />
+    <section class="portfolio-band" aria-labelledby="updates-heading" data-scroll-sequence="portfolio" data-scroll-key="updates">
+      <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
+      <div class="folio-heading">
+        <h2 id="updates-heading">
+          <Text text={{ zh: '项目动态', en: 'Project notes' }} />
+        </h2>
+        <a class="folio-link" href={hrefFor('/updates/', locale)}>
+          <Text text={{ zh: '全部动态', en: 'All updates' }} />
+          <Icon size={16} />
+        </a>
+      </div>
       <UpdateList items={updates.slice(0, 2)} />
     </section>
-    <section id="about" class="section section-bordered about-mini">
-      <div>
-        <p class="eyebrow">THE PERSON BEHIND THE PROJECTS</p>
+    <section id="about" class="portfolio-band last-band" data-scroll-sequence data-scroll-key="about">
+      <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
+      <div class="folio-heading">
         <h2>
-          <Text
-            text={{ zh: '喜欢动手，\n也喜欢想一想。', en: 'A builder.\nAnd a curious mind.' }}
-            class="pre-line"
-          />
+          <Text text={{ zh: '关于 Hayden', en: 'About Hayden' }} />
         </h2>
-        <div id="skills" class="skills-line">
-          {profile.skills.slice(0, 4).map((s) => (
-            <span class="tag">{s}</span>
-          ))}
-        </div>
+        <a class="folio-link" href={hrefFor('/about/', locale)}>
+          <Text text={{ zh: '个人简介', en: 'Read my bio' }} />
+          <Icon size={16} />
+        </a>
       </div>
-      <div>
+      <div class="about-note">
         <p>
           <Text text={profile.bio[1]} />
         </p>
-        <a href={hrefFor('/about/', locale)} class="text-link">
-          <Text text={{ zh: '更多关于我', en: 'More about me' }} /> ↗
-        </a>
-      </div>
-    </section>
-    <section id="contact" class="section">
-      <div class="contact-box dot-field">
-        <div>
-          <p class="eyebrow">LET’S MAKE A CONNECTION</p>
-          <h2>
-            <Text text={{ zh: '有想法，或者只想打个招呼？', en: 'An idea, or just a hello?' }} />
-          </h2>
-          <p>
-            <Text
-              text={{
-                zh: '项目合作、技术交流，或聊聊赛车。我都很欢迎。',
-                en: 'Projects, technology or a conversation about racing. I’d love to hear from you.',
-              }}
-            />
-          </p>
+        <p id="skills" class="tool-line">
+          {profile.skills.slice(0, 4).join(' · ')}
+        </p>
+        <div id="contact">
+          <a class="folio-link" href={'mailto:' + profile.email}>
+            <Icon name="mail" size={18} />
+            {profile.email}
+          </a>
         </div>
-        <a class="btn primary" href={'mailto:' + profile.email}>
-          <Text text={{ zh: '写一封邮件', en: 'Send an email' }} />
-          <Icon name="mail" />
-        </a>
       </div>
     </section>
   </div>
 </Base>
+
+<script>
+  import { onPageLoad } from '../../scripts/page-lifecycle';
+  import { afterPageTransition, animate, motionAllowed } from '../../scripts/motion';
+
+  let coverSeen = false;
+  onPageLoad((signal) => {
+    const cover = document.querySelector<HTMLElement>('.cover');
+    if (!cover) return;
+    cover.setAttribute('data-cover-depth', '');
+    if (coverSeen) return;
+    coverSeen = true;
+    void afterPageTransition().then(() => {
+      if (signal.aborted || document.hidden || !motionAllowed()) return;
+      const compact = matchMedia('(max-width: 680px)').matches;
+      const animations: Animation[] = [];
+      const play = (element: Element, frames: Keyframe[], duration: number, delay = 0) => {
+        const effect = animate(element, frames, { duration, delay, fill: 'backwards' });
+        if (effect) animations.push(effect);
+      };
+      cover.querySelectorAll('.cover-leaf').forEach((leaf, index) => {
+        // Fold each leaf in toward its neighbour, then open to the printed angle.
+        const angle = compact ? -5 : -11;
+        play(leaf, [{ rotate: (angle * (index + 1)) + 'deg' }, { rotate: '0deg' }],
+          index ? 540 : 460, index ? 100 : 0);
+      });
+      const rule = cover.querySelector('.byline-rule');
+      if (rule) play(rule, [{ scale: '.2 1' }, { scale: '1 1' }], 320, 120);
+      const stop = () => animations.forEach((effect) => effect.cancel());
+      signal.addEventListener('abort', stop, { once: true });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); }, { signal });
+    });
+  });
+</script>
+
+<style>
+  .cover {
+    display: grid;
+    grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 6vw, 5.5rem);
+  }
+  .cover-copy {
+    min-width: 0;
+    grid-column: auto;
+  }
+  .byline,
+  .cover-figure figcaption {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6em 1em;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .byline > span:first-child {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .byline-rule {
+    width: 1.6rem;
+    height: 1px;
+    background: currentColor;
+    transform-origin: left;
+  }
+  .cover .cover-copy h1 {
+    font: 500 clamp(3.2rem, 6.85vw, 6.4rem)/1.15 var(--font-editorial);
+    letter-spacing: -0.04em;
+    margin: clamp(1.25rem, 3vw, 2.7rem) 0 0.35em;
+    overflow-wrap: anywhere;
+  }
+  .cover h1 span {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .cover .cover-subtitle {
+    font: 500 clamp(1.38rem, 2.35vw, 2.2rem)/1.4 var(--font-editorial);
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .cover .cover-summary {
+    font-size: 1rem;
+    line-height: 1.75;
+    max-width: 36ch;
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+  .cover-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.65rem;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .cover-primary,
+  .folio-link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    justify-content: center;
+    gap: 0.65em;
+    min-height: 44px;
+    max-width: 100%;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .cover-primary {
+    padding: 0.76em 1.2em;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 0.55rem;
+    transition: background var(--duration);
+  }
+  .cover-primary:hover {
+    background: color-mix(in srgb, var(--ink) 86%, var(--paper));
+  }
+  .folio-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .cover-figure {
+    margin: 0;
+    min-width: 0;
+  }
+  .cover-art {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.24;
+    min-height: 0;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: linear-gradient(132deg, #dcd5dc, #c4b6cb 63%, #ab99af);
+  }
+  .cover-sheet,
+  .cover-leaf {
+    position: absolute;
+    width: 85%;
+    height: 120%;
+    transform: rotate(-32deg);
+    background: linear-gradient(155deg, #f9f4ea, #e7dfe2);
+    box-shadow: 0.35rem 0.65rem 1.3rem #41344835;
+    pointer-events: none;
+  }
+  .cover-sheet {
+    left: 17%;
+    top: -7%;
+  }
+  .cover-leaf {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 60% 100%;
+  }
+  .cover-leaf-back {
+    transform: rotate(7deg);
+    background: #ede9e5;
+  }
+  .cover-leaf-front {
+    transform: rotate(13deg);
+  }
+  .cover-device {
+    width: 34%;
+    max-width: 16rem;
+    position: relative;
+    background: #302c35;
+    border: clamp(3px, 0.38vw, 6px) solid #302c35;
+    border-radius: 12% / 5.4%;
+    overflow: hidden;
+    transform: rotate(8deg);
+    box-shadow:
+      0.38rem 0.55rem 0.35rem #49374e29,
+      1.5rem 2.6rem 2.2rem -0.8rem #48354862;
+  }
+  .cover-device img {
+    width: 100%;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      .cover[data-cover-depth] .cover-device,
+      .cover[data-cover-depth] .cover-sheet {
+        animation: cover-depth 1s linear both;
+        animation-range: 0px 65svh;
+      }
+      /* Keep the timeline a longhand. Browsers parse scroll(root) here while
+         still rejecting it inside the animation shorthand. */
+      .cover[data-cover-depth] :is(.cover-sheet, .cover-device) {
+        animation-timeline: scroll(root);
+      }
+      .cover-device { --cover-travel: -10px; }
+      .cover-sheet { --cover-travel: 22px; }
+      @media (max-width: 680px) {
+        .cover-device { --cover-travel: -4px; }
+        .cover-sheet { --cover-travel: 10px; }
+      }
+      @keyframes cover-depth {
+        from { translate: 0 0; }
+        to { translate: 0 var(--cover-travel); }
+      }
+    }
+  }
+  .cover-figure figcaption {
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    gap: 0.2rem 0.75rem;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .work-shelf,
+  .portfolio-band {
+    display: grid;
+    position: relative;
+    gap: clamp(1.25rem, 2.5vw, 2.75rem);
+    padding-block: clamp(2rem, 4.4vw, 4.25rem);
+    align-items: start;
+  }
+  .folio-rule {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--line);
+    transform-origin: left;
+  }
+  .work-shelf {
+    grid-template-columns: minmax(0, 0.64fr) repeat(2, minmax(0, 1fr));
+  }
+  .portfolio-band {
+    grid-template-columns: minmax(0, 0.64fr) minmax(0, 2.05fr);
+  }
+  .folio-heading h2 {
+    font: 500 clamp(1.8rem, 3vw, 2.7rem)/1.18 var(--font-editorial);
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+  }
+  .folio-heading .folio-link {
+    margin-top: 0.6rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .about-note {
+    max-width: 50ch;
+  }
+  .about-note > p:first-child {
+    font-size: 1.13rem;
+  }
+  .tool-line {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .about-note #contact {
+    margin-top: 1rem;
+  }
+  .last-band {
+    padding-bottom: clamp(3rem, 6vw, 6rem);
+  }
+  @media (max-width: 850px) {
+    .cover {
+      gap: 2rem;
+    }
+    .work-shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .work-shelf .folio-heading {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .work-shelf .folio-link {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 680px) {
+    .cover {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+      padding-block: 2.25rem;
+    }
+    .cover-art {
+      aspect-ratio: 1.55;
+    }
+    .cover-device {
+      width: 25%;
+    }
+    .cover .cover-copy h1 {
+      margin-block: 1rem 0.22em;
+    }
+    .cover-actions {
+      margin-top: 1.15rem;
+    }
+    .portfolio-band {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .folio-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .folio-heading .folio-link {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 540px) {
+    .byline {
+      column-gap: 0.55rem;
+    }
+    .byline-rule {
+      width: 1rem;
+    }
+    .cover-actions {
+      column-gap: 0.8rem;
+    }
+
+    .work-shelf {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cover-figure figcaption {
+      font-size: 0.75rem;
+    }
+  }
+  :global(:root[data-segmented][data-compact-nav='true']) .cover,
+  :global(:root[data-segmented][data-compact-nav='true']) .work-shelf,
+  :global(:root[data-segmented][data-compact-nav='true']) .portfolio-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+</style>
