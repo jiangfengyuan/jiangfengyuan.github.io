@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../styles/republica.css';
 import Text from '../Text.astro';
 import Icon from '../Icon.astro';
 import SectionHeading from '../SectionHeading.astro';
@@ -52,17 +53,20 @@ const metrics = [
       </div>
     </header>
     <figure class="game-cover ruled-grid glass glass-strong" data-shared-media="republica">
-      <Picture
-        fallbackFormat="webp"
-        src={cover}
-        alt={locale === 'en' ? p.imageAlt.en : p.imageAlt.zh}
-        widths={[640, 1000, 1440]}
-        sizes="(max-width: 1000px) calc(100vw - 48px), 1000px"
-        formats={['avif', 'webp']}
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-      />
+      <div class="game-screen" data-scroll-sequence data-scroll-key="republica-screen" data-scroll-onload>
+        <Picture
+          fallbackFormat="webp"
+          src={cover}
+          alt={locale === 'en' ? p.imageAlt.en : p.imageAlt.zh}
+          widths={[640, 1000, 1440]}
+          sizes="(max-width: 1000px) calc(100vw - 48px), 1000px"
+          formats={['avif', 'webp']}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <span class="game-screen-rim" aria-hidden="true" data-scroll-step data-scroll-effect="settle"></span>
+      </div>
       <figcaption>
         <Text
           text={{
@@ -85,9 +89,9 @@ const metrics = [
         eyebrow={{ zh: '卡牌与选择', en: 'CARDS & CHOICES' }}
         title={{ zh: '城市会成为你的答案。', en: 'Your choices become a city.' }}
       />
-      <div class="feature-grid">
+      <div class="feature-grid" data-scroll-sequence data-scroll-key="republica-cards">
         {p.features.map((f, i) => (
-          <article class="feature">
+          <article class="feature" data-scroll-step data-scroll-effect="deal">
             <span class="feature-number">0{i + 1} /</span>
             <h3>
               <Text text={f.title} />

@@ -5,69 +5,58 @@ import CopyEmail from '../CopyEmail.astro';
 import Icon from '../Icon.astro';
 import { profile } from '../../data/content';
 import { hrefFor, type Locale } from '../../i18n';
+import '../../styles/dhgt-brand.css';
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 ---
 
 <Base title="关于 Hayden — 一个保持好奇的人" titleEn="About Hayden — A curious mind" active="about">
-  <div class="container">
-    <header class="page-hero">
-      <p class="eyebrow">HELLO, AGAIN.</p>
-      <h1 class="about-heading">
-        <Text
-          text={{
-            zh: '作品之外，\n也是一个普通的我。',
-            en: 'Behind the projects,\njust a curious person.',
-          }}
-          class="pre-line"
-        />
-      </h1>
-    </header>
-    <section class="section split">
-      <aside class="about-profile dot-field">
-        <p class="eyebrow">A FEW WORDS ABOUT ME</p>
-        <div class="about-symbol" aria-hidden="true">
-          ✳
-        </div>
-        <h2>{profile.name}</h2>
-        <p class="muted mt-sm">
+  <div class="container profile-page">
+    <header class="profile-heading">
+      <div>
+        <p class="profile-role">
           <Text text={profile.role} />
         </p>
-        <div class="inline-links">
-          <a href={profile.github} class="text-link">
-            GitHub ↗
-          </a>
-          <a href={profile.bilibili} class="text-link">
-            Bilibili ↗
-          </a>
-        </div>
-      </aside>
-      <div class="about-content">
+        <h1>{profile.name}</h1>
+      </div>
+      <div class="profile-elsewhere">
+        <a href={profile.github} class="text-link">
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+        <a href={profile.bilibili} class="text-link">
+          Bilibili <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+
+    <section class="profile-story">
+      <h2>
+        <Text text={{ zh: '关于我', en: 'About me' }} />
+      </h2>
+      <div class="profile-copy">
         {profile.bio.map((p) => (
           <p>
             <Text text={p} />
           </p>
         ))}
-        <div id="skills" class="skills-line">
-          {profile.skills.map((s) => (
-            <span class="tag">{s}</span>
-          ))}
+        <div id="skills" data-scroll-sequence data-scroll-key="tools">
+          <span class="profile-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
+          <h3>
+            <Text text={{ zh: '常用工具与语言', en: 'Tools and languages' }} />
+          </h3>
+          <ul>
+            {profile.skills.map((s) => (
+              <li>{s}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
-    <section class="section section-bordered split" data-brand="dhgt">
+
+    <section class="section profile-club" data-brand="dhgt">
       <div>
-        <p class="eyebrow">BEYOND THE EDITOR</p>
-        <h2 class="mt-md">
-          <Text
-            text={{
-              zh: '技术之外，\n还有速度与热爱。',
-              en: 'Beyond technology,\nthere’s a love of racing.',
-            }}
-            class="pre-line"
-          />
+        <h2>
+          <Text text={{ zh: '和 DHGT 一起聊赛车', en: 'Motorsport with DHGT' }} />
         </h2>
-      </div>
-      <div>
         <p>
           <Text
             text={{
@@ -76,30 +65,150 @@ const locale = (Astro.currentLocale ?? 'zh') as Locale;
             }}
           />
         </p>
-        <a class="text-link mt-lg" href={hrefFor('/dhgt/', locale)}>
-          <Text text={{ zh: '认识 DHGT', en: 'Meet DHGT' }} /> ↗
+        <a class="text-link" href={hrefFor('/dhgt/', locale)}>
+          <Text text={{ zh: '认识 DHGT', en: 'Meet DHGT' }} /> <span aria-hidden="true">↗</span>
         </a>
       </div>
+      <img
+        src="/assets/dhgt/logo-wht.png"
+        width="600"
+        height="425"
+        loading="lazy"
+        decoding="async"
+        alt=""
+      />
     </section>
-    <section id="contact" class="section">
-      <div class="contact-box dot-field">
-        <div>
-          <p class="eyebrow">SAY HELLO</p>
-          <h2>
-            <Text
-              text={{ zh: '下一次交流，从你好开始。', en: 'A conversation starts with hello.' }}
-            />
-          </h2>
-          <p>{profile.email}</p>
-        </div>
-        <div class="contact-actions">
-          <a class="btn primary" href={'mailto:' + profile.email}>
-            <Text text={{ zh: '联系我', en: 'Get in touch' }} />
-            <Icon name="mail" />
-          </a>
-          <CopyEmail />
-        </div>
+
+    <section id="contact" class="profile-story profile-contact" data-scroll-sequence data-scroll-key="contact">
+      <span class="profile-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
+      <h2>
+        <Text text={{ zh: '联系', en: 'Contact' }} />
+      </h2>
+      <div>
+        <a class="profile-email" href={'mailto:' + profile.email}>
+          {profile.email} <Icon name="mail" />
+        </a>
+        <CopyEmail />
       </div>
     </section>
   </div>
 </Base>
+
+<style>
+  .profile-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--ink);
+  }
+  .profile-role {
+    margin-bottom: 0.6rem;
+    font: 500 0.875rem/1.5 var(--mono);
+    color: var(--muted);
+  }
+  .profile-heading h1 {
+    font: 400 clamp(3.5rem, 7vw + 0.5rem, 6rem)/1 var(--font-editorial);
+    overflow-wrap: anywhere;
+  }
+  .profile-elsewhere {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  .profile-elsewhere a,
+  .profile-club a {
+    min-height: 44px;
+  }
+  .profile-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    gap: clamp(1.5rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 6vw, 5.5rem);
+  }
+  .profile-story h2 {
+    font: 400 clamp(1.625rem, 3vw, 2.75rem)/1.22 var(--font-editorial);
+  }
+  .profile-copy {
+    max-width: 65ch;
+    font-size: 1.0625rem;
+  }
+  .profile-copy > p:first-child {
+    font: 400 clamp(1.375rem, 1.1rem + 1vw, 1.875rem)/1.55 var(--font-editorial);
+  }
+  .profile-copy > p + p {
+    margin-top: 1rem;
+  }
+  #skills {
+    margin-top: 2.25rem;
+    padding-block-start: 1rem;
+  }
+  #skills, .profile-contact {
+    position: relative;
+  }
+  .profile-rule {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--line);
+    transform-origin: left;
+  }
+  #skills h3 {
+    margin-bottom: 0.75rem;
+    font: 550 0.875rem/1.5 var(--font);
+    letter-spacing: 0;
+  }
+  #skills ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding: 0;
+    margin: 0;
+    color: var(--muted);
+    font: 400 0.875rem/1.6 var(--mono);
+    list-style: none;
+  }
+  .profile-club {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(6rem, 18%);
+    gap: clamp(1rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .profile-club h2 {
+    font-size: clamp(1.75rem, 4vw, 3.5rem);
+  }
+  .profile-club p {
+    margin-block: 1rem 0.5rem;
+    max-width: 66ch;
+  }
+  .profile-club img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  .profile-email {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    min-height: 44px;
+    margin-bottom: 1rem;
+    color: var(--accent);
+    font-size: clamp(1.125rem, 2vw, 1.75rem);
+    overflow-wrap: anywhere;
+  }
+  .profile-email:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 42rem) {
+    .profile-story,
+    .profile-club {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .profile-club img {
+      display: none;
+    }
+  }
+</style>

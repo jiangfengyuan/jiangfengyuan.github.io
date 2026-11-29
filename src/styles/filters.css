@@ -1,0 +1,130 @@
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.search-field,
+.filter-chips {
+  display: flex;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--glass-inner), var(--glass-depth);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .search-field,
+  .filter-chips {
+    background: var(--glass-light);
+  }
+}
+.search-field {
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: min(220px, 100%);
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+}
+.search-field input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 14px;
+}
+.search-field:focus-within,
+.filter-chips button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 5px;
+}
+.filter-chips {
+  position: relative;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+}
+.filter-chips button {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: 12px;
+  transition:
+    background-color var(--motion-state),
+    color var(--motion-state),
+    border-color var(--motion-state),
+    box-shadow var(--motion-state),
+    transform var(--motion-press);
+}
+.filter-chips button:hover {
+  background: var(--control-bg-hover);
+  transform: translateY(-1px);
+}
+.filter-chips button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.filter-chips button:active {
+  transform: scale(0.97);
+}
+/* Enhanced controls use a single indicator that moves behind the active label. */
+.filter-indicator {
+  position: absolute;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 2;
+}
+.enhanced-chips button:hover {
+  background: color-mix(in srgb, var(--soft) 70%, transparent);
+  transform: none;
+}
+.enhanced-chips button[aria-pressed='true'],
+.enhanced-chips button[aria-pressed='true']:hover {
+  border-color: var(--control-border);
+  background: var(--soft);
+  color: var(--ink);
+}
+.filter-count {
+  margin-bottom: 16px;
+  color: var(--muted);
+  font: 0.6875rem var(--mono);
+}
+[data-result-count] {
+  transition:
+    color var(--motion-state),
+    background-color var(--motion-state),
+    border-color var(--motion-state);
+}
+@media (max-width: 760px) {
+  .filter-bar {
+    gap: 14px;
+  }
+  .search-field {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .search-field,
+  .filter-chips {
+    background: var(--surface);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-chips button:hover,
+  .filter-chips button:active {
+    transform: none;
+  }
+}

@@ -2,6 +2,7 @@
 // so ClientRouter navigations never stack duplicate handlers.
 export function onPageLoad(init: (signal: AbortSignal) => void) {
   let active: AbortController | undefined;
+  document.addEventListener('astro:before-swap', () => active?.abort());
   document.addEventListener('astro:page-load', () => {
     active?.abort();
     active = new AbortController();

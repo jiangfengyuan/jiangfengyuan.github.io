@@ -64,22 +64,28 @@ test('Paper shows its testing status before the localized progress link and resp
     await expect(hero.getByRole('heading', { level: 1 })).toHaveAccessibleName('Flash 一闪');
     await expect(page).toHaveTitle(/^Flash 一闪/);
     await expect(status).toContainText('Paper');
-    await expect(status).toContainText(prefix ? 'Public testing isn’t open yet' : '公开测试尚未开放');
+    await expect(status).toContainText(
+      prefix ? 'Public testing isn’t open yet' : '公开测试尚未开放',
+    );
     await expect(progress).toHaveAttribute('href', `${prefix}/updates/#flash-paper-alpha1`);
     const sizes = () =>
-      hero.locator('h1, p:not(.eyebrow), .status').evaluateAll((nodes) =>
-        nodes.map((el) => parseFloat(getComputedStyle(el).fontSize)),
-      );
+      hero
+        .locator('h1, p:not(.eyebrow), .status')
+        .evaluateAll((nodes) => nodes.map((el) => parseFloat(getComputedStyle(el).fontSize)));
     const normal = await sizes();
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%';
     });
     expect(await sizes()).toEqual(normal.map((n) => n * 2));
-    expect(await hero.locator('.wordmark-ending').evaluate((el) => el.getClientRects().length)).toBe(1);
+    expect(
+      await hero.locator('.wordmark-ending').evaluate((el) => el.getClientRects().length),
+    ).toBe(1);
     const state = await status.boundingBox();
     const action = await progress.boundingBox();
     expect(state && action && state.y + state.height <= action.y + 1).toBeTruthy();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
     await progress.click();
     await expect(page.locator('#flash-paper-alpha1')).toBeInViewport();
   }
@@ -294,6 +300,41 @@ test('chips, pointer depth and lightbox closing animation keep keyboard behavior
     await expect(board).toHaveAttribute('style', /--tilt-x/);
 });
 
+test('archive selection follows wrapped filters and keyboard changes take effect immediately', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const path of ['/updates/', '/en/updates/']) {
+    await page.goto(path);
+    const filters = page.locator('[data-filter-project]');
+    const last = filters.last();
+    await last.click();
+    await expect(last).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-update]:visible').first()).toHaveAttribute(
+      'data-project',
+      'dhgt',
+    );
+    const indicator = page.locator('.filter-indicator');
+    const centered = () =>
+      indicator.evaluate((el) => {
+        const mark = el.getBoundingClientRect();
+        const active = el
+          .parentElement!.querySelector('[aria-pressed="true"]')!
+          .getBoundingClientRect();
+        return (
+          Math.abs(mark.left + mark.width / 2 - active.left - active.width / 2) < 2 &&
+          Math.abs(mark.bottom - active.bottom) < 6
+        );
+      });
+    await expect.poll(centered).toBe(true);
+    await filters.first().focus();
+    await page.keyboard.press('Enter');
+    await expect(filters.first()).toHaveAttribute('aria-pressed', 'true');
+    expect(await indicator.evaluate((el) => el.getAnimations().length)).toBe(0);
+    expect(await centered()).toBe(true);
+  }
+});
+
 test('large text, script-free content and keyboard viewport keep controls reachable', async ({
   browser,
   page,
@@ -486,4 +527,29 @@ test('scroll entrance duration matches --motion-enter token', async ({ page }) =
   );
   const tokenMs = token.endsWith('ms') ? parseFloat(token) : parseFloat(token) * 1000;
   expect(tokenMs).toBe(380);
+});
+
+test('club page styles follow the route when opening a home portfolio entry and going back', async ({
+  page,
+}) => {
+  const clubStylesLoaded = () =>
+    page.evaluate(() =>
+      [...document.styleSheets].some((sheet) =>
+        [...sheet.cssRules].some(
+          (rule) => rule instanceof CSSStyleRule && rule.selectorText === '.club-hero',
+        ),
+      ),
+    );
+  for (const prefix of ['', '/en']) {
+    await page.goto(prefix + '/');
+    const club = page.locator('#projects [data-shared-link="dhgt"]');
+    await expect(club).toBeVisible();
+    expect(await clubStylesLoaded()).toBe(false);
+    await club.click();
+    await expect(page).toHaveURL(new RegExp(prefix + '/dhgt/$'));
+    await expect.poll(clubStylesLoaded).toBe(true);
+    await page.goBack();
+    await expect(club).toBeVisible();
+    await expect.poll(clubStylesLoaded).toBe(false);
+  }
 });

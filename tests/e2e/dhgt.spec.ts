@@ -59,9 +59,9 @@ test('DHGT cards elsewhere use the design, while the rest of the page does not',
 }) => {
   await page.goto('/en/projects/');
   const fonts = await page.evaluate(() => ({
-    card: getComputedStyle(document.querySelector('.project-card[data-brand="dhgt"] h3')!)
+    card: getComputedStyle(document.querySelector('.project-card[data-brand="dhgt"] h2')!)
       .fontFamily,
-    other: getComputedStyle(document.querySelector('.project-card:not([data-brand]) h3')!)
+    other: getComputedStyle(document.querySelector('.project-card:not([data-brand]) h2')!)
       .fontFamily,
     body: getComputedStyle(document.body).backgroundColor,
   }));

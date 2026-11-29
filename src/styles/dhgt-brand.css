@@ -1,0 +1,178 @@
+@import '@fontsource-variable/jost/wght.css';
+@import '@fontsource-variable/jost/wght-italic.css';
+
+/*
+ * DHGT brand layer — tokens and rules from the DHGT Design System
+ * (https://claude.ai/artifact/3hiNPSaKCc9oY9svzSH2hA). Token names match its tokens.json.
+ * The system has one theme (Night), so DHGT surfaces stay night in both site themes.
+ * Scope: any element with data-brand="dhgt" remaps the site tokens it contains. The DHGT page
+ * sets it on <body>, so its header and footer follow; elsewhere it sits on the DHGT card.
+ *
+ * Type: all Latin text is Futura here, including body and UI where the system names SF Pro.
+ * Futura needs a web licence to self-host, so visitors without it installed get Jost, an
+ * open-licence typeface modelled on Futura. Scripts neither carries fall through to
+ * --dhgt-font-script: Alibaba Health Font for Chinese, system faces for the others.
+ */
+:root {
+  --dhgt-dark-night-blue: #0b1026;
+  --dhgt-midnight-blue: #191970;
+  --dhgt-black: #000000;
+  --dhgt-white: #ffffff;
+  --dhgt-text-muted: rgba(255, 255, 255, 0.72);
+  --dhgt-neon-cyan: #00ffff;
+  --dhgt-neon-cyan-bi: #00d9ff;
+  --dhgt-all-nighter-red: #ff1a1a;
+  --dhgt-all-nighter-red-p: #e63946;
+  --dhgt-cream: #fff4d9;
+  --dhgt-font-latin:
+    'Futura', 'Futura PT', 'Futura LT Pro', 'Futura Bk BT', 'Futura Md BT', 'Jost Variable';
+  --dhgt-font-script:
+    'Alibaba Health Font 2.0', 'Alibaba Health Font', '阿里健康体2.0', '阿里健康体', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --dhgt-font-display: var(--dhgt-font-latin), var(--dhgt-font-script);
+  --dhgt-font-cn: var(--dhgt-font-display);
+  --dhgt-font-sans: var(--dhgt-font-display);
+  --dhgt-space-1: 8px;
+  --dhgt-space-2: 16px;
+  --dhgt-space-3: 24px;
+  --dhgt-space-4: 48px;
+  --dhgt-radius-0: 0;
+  --dhgt-radius-sm: 2px;
+  --dhgt-radius-pill: 999px;
+  --dhgt-slant-mark: -19.4deg;
+}
+[data-brand='dhgt'] {
+  color-scheme: dark;
+  --paper: var(--dhgt-dark-night-blue);
+  --surface: var(--dhgt-midnight-blue);
+  --soft: var(--dhgt-midnight-blue);
+  --ink: var(--dhgt-white);
+  --muted: var(--dhgt-text-muted);
+  --line: var(--dhgt-midnight-blue);
+  --accent: var(--dhgt-neon-cyan-bi);
+  --on-accent: var(--dhgt-dark-night-blue);
+  --qr-bg: var(--dhgt-white);
+  --control-bg: var(--dhgt-midnight-blue);
+  --control-bg-hover: var(--dhgt-midnight-blue);
+  --control-border: var(--dhgt-midnight-blue);
+  --card-bg: var(--dhgt-dark-night-blue);
+  --card-border: var(--dhgt-midnight-blue);
+  --glass-light: var(--dhgt-midnight-blue);
+  --glass-standard: var(--dhgt-midnight-blue);
+  --glass-strong: var(--dhgt-midnight-blue);
+  --glass-edge: var(--dhgt-midnight-blue);
+  /* No drop shadows, no glossy bevels. */
+  --glass-inner: 0 0 #0000;
+  --glass-depth: 0 0 #0000;
+  --shadow: 0 0 #0000;
+  --shadow-elevated: 0 0 #0000;
+  --card-shadow: 0 0 #0000;
+  --glass: var(--dhgt-dark-night-blue);
+  --grid: var(--dhgt-midnight-blue);
+  --lavender: var(--dhgt-midnight-blue);
+  --sage: var(--dhgt-midnight-blue);
+  --rose: var(--dhgt-midnight-blue);
+  --nav-bg-scrolled: var(--dhgt-dark-night-blue);
+  --nav-shadow-scrolled: 0 0 #0000;
+  --mono: var(--dhgt-font-display);
+  --heading-weight: 700;
+  --tracking-tight: 0;
+  --tracking-tight-zh: 0;
+  --focus-ring: 3px solid var(--dhgt-neon-cyan-bi);
+  --font: var(--dhgt-font-sans);
+  --radius-sm: var(--dhgt-radius-0);
+  --radius-md: var(--dhgt-radius-0);
+  --radius-lg: var(--dhgt-radius-0);
+  --radius-xl: var(--dhgt-radius-0);
+  --radius-pill: var(--dhgt-radius-0);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+}
+[data-brand='dhgt'] :is(h1, h2, h3) {
+  font-family: var(--dhgt-font-display);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+/* kicker: always English, uppercase */
+[data-brand='dhgt'] .eyebrow {
+  text-transform: uppercase;
+  font-family: var(--dhgt-font-display);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: var(--dhgt-neon-cyan-bi);
+}
+[data-brand='dhgt'] .text-link {
+  color: var(--dhgt-neon-cyan-bi);
+}
+[data-brand='dhgt'] .btn {
+  border: 0;
+  border-radius: var(--dhgt-radius-0);
+  background: var(--dhgt-neon-cyan);
+  color: var(--dhgt-dark-night-blue);
+  font-weight: 700;
+}
+[data-brand='dhgt'] .btn:not(.primary):hover {
+  background: var(--dhgt-neon-cyan-bi);
+}
+[data-brand='dhgt'] .btn:focus-visible {
+  outline-color: var(--dhgt-white);
+}
+[data-brand='dhgt'] [data-tilt]::after {
+  content: none;
+}
+/* ==================== About section ==================== */
+.section[data-brand='dhgt'] {
+  position: relative;
+  overflow: hidden;
+  padding-inline: var(--dhgt-space-4);
+  border-top: 0;
+}
+.section[data-brand='dhgt']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--dhgt-space-4);
+  width: var(--dhgt-space-1);
+  background: var(--dhgt-all-nighter-red);
+  transform: skewX(var(--dhgt-slant-mark));
+}
+
+/* ==================== Update tag ==================== */
+.update-row[data-project='dhgt'] .tag {
+  position: relative;
+  isolation: isolate;
+  /* Room for the slant so the band stays inside the column. */
+  margin-left: 4px;
+  border: 0;
+  border-radius: var(--dhgt-radius-0);
+  background: none;
+  box-shadow: none;
+  color: var(--dhgt-dark-night-blue);
+  font-family: var(--dhgt-font-display);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.08em;
+}
+.update-row[data-project='dhgt'] .tag::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--dhgt-all-nighter-red);
+  transform: skewX(var(--dhgt-slant-mark));
+}
+
+@media (max-width: 760px) {
+  .section[data-brand='dhgt'] {
+    padding-inline: var(--dhgt-space-3);
+  }
+  .section[data-brand='dhgt']::before {
+    right: var(--dhgt-space-2);
+  }
+}

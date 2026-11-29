@@ -30,30 +30,31 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
   indicator.setAttribute('aria-hidden', 'true');
   chips?.prepend(indicator);
   chips?.classList.add('enhanced-chips');
-  let indicatorBox: DOMRect | undefined;
   function moveIndicator(effect = false) {
     const button = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
     if (!button || !chips) return;
+    // Measure the currently painted mark so a second tap redirects it in flight.
+    const from = effect ? indicator.getBoundingClientRect() : undefined;
     indicator.getAnimations().forEach((a) => a.cancel());
-    const box = button.getBoundingClientRect(),
-      container = chips.getBoundingClientRect();
-    const x = box.left - container.left,
-      y = box.top - container.top;
+    const inset = Math.min(14, button.offsetWidth * 0.22);
+    const width = button.offsetWidth - 2 * inset;
     Object.assign(indicator.style, {
-      width: box.width + 'px',
-      height: box.height + 'px',
-      left: x + 'px',
-      top: y + 'px',
+      width: width + 'px',
+      left: button.offsetLeft + inset + 'px',
+      top: button.offsetTop + button.offsetHeight - 5 + 'px',
     });
-    if (effect && indicatorBox)
-      animate(
-        indicator,
-        Math.abs(indicatorBox.top - box.top) < 2
-          ? [{ transform: `translateX(${indicatorBox.left - box.left}px)` }, { transform: 'none' }]
-          : [{ opacity: 0 }, { opacity: 1 }],
-        { duration: 220 },
-      );
-    indicatorBox = box;
+    if (!from?.width || !width) return;
+    const to = indicator.getBoundingClientRect();
+    animate(
+      indicator,
+      [
+        {
+          transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scaleX(${from.width / width})`,
+        },
+        { transform: 'none' },
+      ],
+      { duration: 220 },
+    );
   }
   const observer = new ResizeObserver(() => moveIndicator());
   if (chips) observer.observe(chips);
@@ -61,7 +62,7 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
     observer.disconnect();
     indicator.remove();
   });
-  function run(write = false) {
+  function run(write = false, pointerSelection = false) {
     const q = (input?.value || '').trim().toLocaleLowerCase();
     let count = 0;
     rows.forEach((row, i) => {
@@ -86,7 +87,7 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
       );
     if (empty) {
       empty.hidden = count !== 0;
-      if (write && count === 0 && previousCount !== 0)
+      if (pointerSelection && count === 0 && previousCount !== 0)
         animate(
           empty,
           [
@@ -97,8 +98,8 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
         );
     }
     previousCount = count;
-    moveIndicator(write);
-    if (write) animateResults(rows);
+    moveIndicator(pointerSelection);
+    if (pointerSelection) animateResults(rows);
     if (write) {
       const url = new URL(location.href);
       const key = kind === 'blog' ? 'tag' : 'project';
@@ -121,9 +122,9 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
   buttons.forEach((b) =>
     b.addEventListener(
       'click',
-      () => {
+      (event) => {
         selected = b.dataset.filterTag || b.dataset.filterProject || 'all';
-        run(true);
+        run(true, event.detail > 0);
       },
       { signal },
     ),

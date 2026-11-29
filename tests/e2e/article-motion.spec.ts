@@ -60,6 +60,18 @@ test('opening an article plays the staged entrance and leaves the page clean', a
   expect(errors).toEqual([]);
 });
 
+test('opening recent writing directly from the home page loads the article entrance on demand', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  const link = page.locator('main [data-article-link]').first();
+  const title = (await link.textContent())!.trim();
+  await link.click();
+  await expect(page.locator('.article-cover')).toHaveCount(1);
+  await expect(page).toHaveURL(/\/en\/blog\/[^/]+\/$/);
+  await expectSettled(page, title);
+});
+
 test('going back mid-entrance cancels it, and it replays afterwards', async ({ page }) => {
   await page.goto('/en/blog/');
   const link = page.locator(`.post-row h3 a[href*="${withoutCover}"]`);

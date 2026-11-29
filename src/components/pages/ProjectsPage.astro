@@ -6,27 +6,62 @@ import { projects } from '../../data/content';
 ---
 
 <Base title="作品 — Hayden" titleEn="Projects — Hayden" active="projects">
-  <div class="container">
-    <header class="page-hero">
-      <p class="eyebrow">PROJECTS / EXPERIMENTS / COMMUNITY</p>
+  <div class="container project-index">
+    <header class="index-header">
       <h1>
-        <Text text={{ zh: '从一个念头开始。', en: 'It starts with a thought.' }} />
+        <Text text={{ zh: '作品目录', en: 'Project index' }} />
       </h1>
-      <p class="lead">
+      <p>
         <Text
           text={{
-            zh: '让日常更轻一点的工具，可以反复探索的游戏，以及与朋友们分享的热爱。这里是我持续打磨的作品。',
-            en: 'Tools for a lighter everyday, games to explore, and a shared passion with friends. A collection of things I’m building and caring for.',
+            zh: '从本地优先的应用到浏览器游戏，也有与社团朋友一起做的赛车视觉。',
+            en: 'Native apps, a browser game, and motorsport stories made with friends at DHGT.',
           }}
         />
       </p>
     </header>
-    <section class="section section--tight">
-      <div class="project-grid">
-        {projects.map((p) => (
-          <ProjectCard project={p} />
-        ))}
-      </div>
-    </section>
+    <div class="index-entries">
+      {projects.map((project) => (
+        <ProjectCard project={project} inIndex />
+      ))}
+    </div>
   </div>
 </Base>
+
+<style>
+  .index-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 2rem;
+    padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(2rem, 4vw, 4rem);
+  }
+  .index-header h1 {
+    font: 500 clamp(3rem, 6vw, 5.8rem)/1.12 var(--font-editorial);
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+  }
+  .index-header p {
+    max-width: 39ch;
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+  .index-entries {
+    border-block-start: 1px solid var(--line);
+    padding-bottom: var(--section-space);
+  }
+  .index-entries > :global(.folio-card) {
+    margin-top: clamp(1.5rem, 3vw, 3rem);
+  }
+  .index-entries > :global(.folio-card:not(:last-child)) {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: clamp(1.5rem, 3vw, 3rem);
+  }
+  @media (max-width: 650px) {
+    .index-header {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+</style>

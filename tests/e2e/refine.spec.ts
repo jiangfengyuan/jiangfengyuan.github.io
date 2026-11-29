@@ -29,9 +29,25 @@ test('home to Flash shares the phone visual like Republica and DHGT', async ({ p
   await expect(page.locator('[data-shared-link="flash"]')).toBeVisible();
 });
 
-test('hero board entrance plays once and never replays on return', async ({ page }) => {
+test('each localized home opens the featured project and exposes the project index', async ({
+  page,
+}) => {
+  for (const prefix of ['', '/en']) {
+    await page.goto(prefix + '/');
+    const cover = page.locator('#home');
+    await expect(cover.getByRole('heading', { level: 1 })).toHaveText(/Flash\s*一闪/);
+    const actions = cover.locator('.cover-actions a');
+    await expect(actions).toHaveCount(2);
+    await expect(actions.nth(0)).toHaveAttribute('href', prefix + '/flash/');
+    await expect(actions.nth(1)).toHaveAttribute('href', prefix + '/projects/');
+    await expect(page.locator('#projects [data-shared-link="flash"]')).toHaveCount(0);
+    await expect(page.locator('#projects [data-shared-link="dhgt"]')).toBeVisible();
+  }
+});
+
+test('featured cover entrance plays once and never replays on return', async ({ page }) => {
   await page.goto('/');
-  const piece = page.locator('.board-game');
+  const piece = page.locator('[data-cover-piece]');
   await expect
     .poll(async () => (await piece.evaluate((el) => el.getAnimations().length)) > 0)
     .toBe(true);
@@ -42,17 +58,19 @@ test('hero board entrance plays once and never replays on return', async ({ page
       ),
     )
     .toBe(true);
-  await page.locator('.hero-copy a[href="/blog/"]').click();
-  await expect(page).toHaveURL(/\/blog\/$/);
+  await page.locator('.hero-copy a[href="/projects/"]').click();
+  await expect(page).toHaveURL(/\/projects\/$/);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
-  expect(await page.locator('.board-game').evaluate((el) => el.getAnimations().length)).toBe(0);
+  expect(await page.locator('[data-cover-piece]').evaluate((el) => el.getAnimations().length)).toBe(
+    0,
+  );
 });
 
-test('hero board entrance is skipped entirely with reduced motion', async ({ page }) => {
+test('featured cover entrance is skipped entirely with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const piece = page.locator('.board-game');
+  const piece = page.locator('[data-cover-piece]');
   await expect(piece).toBeVisible();
   expect(await piece.evaluate((el) => el.getAnimations().length)).toBe(0);
   expect(await piece.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');

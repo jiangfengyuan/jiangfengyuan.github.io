@@ -162,25 +162,6 @@
 .lang-toggle[data-current-lang]::after {
   transform: translateX(-50%) scale(1);
 }
-.project-info h3 a {
-  transition: color 180ms;
-}
-.project-info h3 a:is(:hover, :focus-visible) {
-  color: var(--accent);
-}
-.project-info h3 a > span:last-child,
-.media-arrow {
-  transition:
-    transform 200ms var(--ease),
-    background-color 180ms;
-}
-.project-info h3 a:is(:hover, :focus-visible) > span:last-child,
-.project-media:is(:hover, :focus-visible) .media-arrow {
-  transform: translate3d(2px, -2px, 0);
-}
-.project-media:focus-visible {
-  outline-offset: 5px;
-}
 .post-row-index {
   transition:
     color 180ms,
@@ -192,12 +173,6 @@
 .post-row:focus-within .post-row-index {
   color: var(--accent);
   transform: translateY(2px);
-}
-/* Scroll-driven chapter state changes immediately; do not animate on every scroll. */
-.toc a[aria-current='true'] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
 }
 @media (hover: hover) and (pointer: fine) {
   .post-row:hover .post-row-index {
@@ -241,8 +216,6 @@
 @media (prefers-reduced-motion: reduce) {
   .wordmark-dot,
   .back-top > span:last-child,
-  .media-arrow,
-  .project-info h3 a > span:last-child,
   .post-row-index,
   .theme-icon {
     transition: none;

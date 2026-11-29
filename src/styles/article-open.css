@@ -1,3 +1,68 @@
+.article-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 200px;
+  gap: 70px;
+  max-width: 990px;
+  padding-block: 60px 80px;
+  margin: auto;
+}
+@media (max-width: 1100px) {
+  .article-shell {
+    width: calc(100% - 48px);
+    display: block;
+    max-width: 720px;
+  }
+}
+@media (max-width: 600px) {
+  .article-shell {
+    padding-top: 38px;
+  }
+}
+
+.article-shell.article-shell-no-toc {
+  max-width: 720px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 760px) {
+  .article-shell {
+    width: calc(100% - 32px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Hard gaps reserve a continuous usable lane. Seamless foldable panels keep automatic columns. */
+:root[data-segmented] .article-shell {
+  width: calc(var(--segment-width) - 32px);
+  max-width: var(--container-max);
+  margin-inline: calc(var(--segment-left) + 16px) 0;
+}
+:root[data-segmented][data-compact-nav='true'] .article-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Leaving an article for a list (src/scripts/article-open.ts). */
+:root[data-motion='article-back']::view-transition-old(page-content) {
+  animation: article-out var(--motion-panel) var(--ease) both;
+}
+:root[data-motion='article-back']::view-transition-new(page-content) {
+  animation: language-in var(--motion-page) var(--ease) both;
+}
+@keyframes article-out {
+  to {
+    opacity: 0;
+    transform: translateX(28%);
+  }
+}
+@media (horizontal-viewport-segments: 2) {
+  :root:not([data-segmented]) .article-shell {
+    width: calc(env(viewport-segment-width 0 0, 100vw) - 32px);
+    max-width: calc(env(viewport-segment-width 0 0, 100vw) - 32px);
+    margin-inline: calc(env(viewport-segment-left 0 0, 0px) + 16px) auto;
+  }
+}
+@media (min-aspect-ratio: 21/9) {
+  .article-shell {
+    max-width: 990px;
+  }
+}
 /*
  * Article-opening motion (src/scripts/article-open.ts):
  * a cover with a skeleton slides in over the list, the headline appears low

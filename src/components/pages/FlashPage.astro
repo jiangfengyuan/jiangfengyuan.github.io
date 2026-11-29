@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../styles/flash.css';
 import Text from '../Text.astro';
 import Icon from '../Icon.astro';
 import SectionHeading from '../SectionHeading.astro';
@@ -104,7 +105,8 @@ const platforms = [
             decoding="async"
           />
         </div>
-        <span class="visual-label">
+        <span class="visual-label" data-scroll-sequence data-scroll-key="flash-caption" data-scroll-onload>
+          <span class="caption-stroke" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
           <Text text={{ zh: 'Android 开发预览', en: 'ANDROID / DEVELOPMENT PREVIEW' }} />
         </span>
       </div>
@@ -133,9 +135,10 @@ const platforms = [
         eyebrow={{ zh: '原生平台', en: 'NATIVE PLATFORMS' }}
         title={{ zh: '不同设备，一样用心。', en: 'Different devices. The same care.' }}
       />
-      <div class="platform-grid">
+      <div class="platform-grid" data-scroll-sequence data-scroll-key="flash-platforms">
         {platforms.map((v) => (
           <article class="platform">
+            <span class="platform-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
             <h3>{v.name}</h3>
             <p class="eyebrow">{v.stack}</p>
             <p>

@@ -1,0 +1,122 @@
+@import './filters.css';
+
+.archive-heading,
+.archive-layout {
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 5rem);
+}
+.archive-heading {
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 27rem);
+  align-items: end;
+  padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--ink);
+}
+.archive-heading h1 {
+  font: 400 clamp(3rem, 7vw + 0.5rem, 6rem)/1.1 var(--font-editorial);
+  overflow-wrap: anywhere;
+}
+.archive-intro {
+  max-width: 36ch;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+.archive-intro .text-link {
+  min-height: 44px;
+  color: var(--ink);
+}
+.archive-layout {
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
+  align-items: start;
+  padding-block: clamp(1.75rem, 4vw, 3.5rem) var(--section-space);
+}
+.archive-tools.filter-bar {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+}
+.archive-tools .search-field {
+  min-width: 0;
+  min-height: 48px;
+  margin-bottom: 0.8rem;
+}
+.archive-tools .search-field input {
+  font-size: 1rem;
+}
+.archive-label {
+  margin: 0;
+  font: 550 0.8125rem/1.5 var(--mono);
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.archive-results {
+  min-width: 0;
+}
+.archive-results > h2 {
+  margin-bottom: 1rem;
+}
+.archive-results .post-row,
+.archive-results .update-row {
+  padding-block: clamp(1.5rem, 3.6vw, 2.75rem);
+}
+.archive-results h3 {
+  font: 500 clamp(1.375rem, 1.8vw + 0.6rem, 2rem)/1.38 var(--font-editorial);
+  overflow-wrap: anywhere;
+}
+.archive-results .post-row p,
+.archive-results .update-row p:not(.source-note) {
+  max-width: 66ch;
+  font-size: 1rem;
+}
+.archive-results .post-meta {
+  font-size: 0.75rem;
+}
+.writing-index .writing-cover {
+  width: 30%;
+  aspect-ratio: 8 / 5;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.archive-results .update-row {
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 4fr);
+}
+.archive-results .update-side {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+:root:not([data-js]) .archive-tools {
+  display: none;
+}
+:root:not([data-js]) .archive-results {
+  grid-column: 1 / -1;
+}
+@media (max-width: 52rem) {
+  .archive-layout,
+  .archive-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .archive-heading {
+    gap: 1rem;
+  }
+  .archive-tools .search-field {
+    max-width: 32rem;
+    margin: 0;
+  }
+}
+@media (max-width: 38rem) {
+  .archive-results .update-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .archive-results .update-side {
+    flex-direction: row;
+    align-items: center;
+  }
+  .writing-index .post-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .writing-index .writing-cover {
+    width: 100%;
+  }
+}

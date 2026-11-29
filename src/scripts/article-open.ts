@@ -264,14 +264,12 @@ async function enter(run: Run) {
 }
 
 // ==================== Router hooks ====================
-const isArticle = (path: string) => /^\/(en\/)?blog\/[^/]+\/?$/.test(path);
+document.addEventListener('astro:before-preparation', clear);
+reduce.addEventListener('change', () => {
+  if (reduce.matches) clear();
+});
 
-document.addEventListener('astro:before-preparation', (e) => {
-  const event = e as TransitionBeforePreparationEvent;
-  clear();
-  const link = event.sourceElement?.closest('[data-article-link]');
-  if (!link || reduce.matches || !isArticle(event.to.pathname)) return;
-
+export function prepareArticle(event: TransitionBeforePreparationEvent, link: Element) {
   const run: Run = { controller: new AbortController(), animations: new Set() };
   active = { run, swapped: false };
   const shade = document.createElement('div');
@@ -312,22 +310,14 @@ document.addEventListener('astro:before-preparation', (e) => {
       timer = window.setTimeout(resolve, T.enter + LANDING_MARGIN);
     }),
   ]).finally(() => clearTimeout(timer));
-  const load = event.loader;
-  event.loader = async () => {
-    await Promise.all([load(), landed]);
-  };
   event.signal.addEventListener('abort', () => active?.run === run && clear(), { once: true });
-});
+  return landed;
+}
 
 document.addEventListener('astro:before-swap', (e) => {
   const event = e as TransitionBeforeSwapEvent;
   const next = event.newDocument;
-  if (!active) {
-    // Leaving an article for a list slides the article away to the right.
-    if (isArticle(event.from.pathname) && !isArticle(event.to.pathname) && !reduce.matches)
-      next.documentElement.dataset.motion = 'article-back';
-    return;
-  }
+  if (!active) return;
   const h1 = next.querySelector<HTMLElement>('.article-header h1');
   if (!h1) {
     clear();
