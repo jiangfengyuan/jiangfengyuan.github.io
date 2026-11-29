@@ -1,9 +1,9 @@
 [
   {
     "id": "flash",
-    "name": "Flash",
+    "name": "Flash 一闪",
     "subtitle": {
-      "zh": "一闪 · 留住每一个念头",
+      "zh": "留住每一个念头",
       "en": "A place for your passing thoughts"
     },
     "category": {
@@ -11,14 +11,15 @@
       "en": "Local-first · Native app"
     },
     "description": {
-      "zh": "灵感、日志、情绪和任务，在一个安静的空间里。Android、macOS 与 HarmonyOS 原生三端，让记录留在你的设备上。",
-      "en": "Ideas, journals, moods and tasks in one quiet space. Three native apps for Android, macOS and HarmonyOS, with your records kept on your device."
+      "zh": "写下灵感、记录情绪、安排任务，再回看这一周。Flash 一闪在 iOS、Android、macOS 和 HarmonyOS 上原生开发，记录保存在本机。",
+      "en": "Capture ideas, record moods, plan tasks and look back on the week. Flash 一闪 is developed natively for iOS, Android, macOS and HarmonyOS and keeps your entries on your device."
     },
     "status": {
-      "zh": "Aero0.1.0 · Alpha",
-      "en": "Aero0.1.0 · Alpha"
+      "zh": "Paper 1.0 Alpha 1 · 开发中",
+      "en": "Paper 1.0 Alpha 1 · In development"
     },
     "tags": [
+      "iOS",
       "Android",
       "macOS",
       "HarmonyOS"
@@ -32,8 +33,8 @@
       "en": "Flash Android Today screen with daily summary, quick capture and navigation"
     },
     "accent": "lavender",
-    "source": "b2249d7",
-    "sourceDate": "2026-10-04",
+    "source": "63babef",
+    "sourceDate": "2026-11-21",
     "features": [
       {
         "title": {
@@ -61,8 +62,8 @@
           "en": "Your records stay yours."
         },
         "body": {
-          "zh": "统一 v2 备份包含任务，支持导入差异预览、合并与替换，以及旧版恢复。跨端真机互传验收仍在推进。",
-          "en": "Shared v2 backups include tasks, import previews, merge or replace options and legacy recovery. Cross-platform device transfer validation is still in progress."
+          "zh": "可将数据导出为文件，在另一台设备上预览并选择合并或覆盖。Paper 的完整 v4 备份保留标签与回收站，v2 用于向较旧客户端传送正文。",
+          "en": "Export a file, preview it on another device, then merge or replace your records. Full v4 Paper backups preserve tags and trash. The v2 format carries core records to older clients."
         }
       }
     ]

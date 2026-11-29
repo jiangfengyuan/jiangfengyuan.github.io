@@ -1,5 +1,25 @@
 [
   {
+    "id": "flash-paper-alpha1",
+    "date": "2026-11-22",
+    "project": "flash",
+    "title": {
+      "zh": "Flash 一闪开始筹备「Paper」大版本的三端首测",
+      "en": "Preparing the first public test of the Paper release for Flash 一闪"
+    },
+    "body": {
+      "zh": "Paper 从当天的一页开始，把写作、按日期整理和周回顾连在一起。首测面向 iPhone、Android 手机和 Mac。三个渠道正在准备签名安装与设备验收，HarmonyOS 继续开发与回归。",
+      "en": "Paper starts with a page for the day and connects writing, organizing entries by date and revisiting the week. The first test is planned for iPhone, Android phones and Mac. Signed installations and device checks are in preparation. HarmonyOS development and regression testing continue."
+    },
+    "sourceDate": "2026-11-21",
+    "links": [
+      {
+        "label": { "zh": "查看平台状态", "en": "See platform status" },
+        "href": "/flash/"
+      }
+    ]
+  },
+  {
     "id": "dhgt-visual-archive",
     "date": "2026-10-07",
     "project": "dhgt",

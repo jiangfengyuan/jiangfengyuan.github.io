@@ -197,33 +197,43 @@
   margin-bottom: 20px;
 }
 .product-copy h1 {
-  font-size: var(--text-page-hero);
+  font-size: 4.75rem;
   margin-bottom: 12px;
 }
+.product-copy .wordmark-ending {
+  white-space: nowrap;
+}
 .product-copy h2 {
-  font-size: clamp(25px, 3vw, 40px);
+  font-size: 2.5rem;
   line-height: 1.5;
   margin-bottom: 22px;
 }
-.product-copy > p:not(.eyebrow) {
-  font-size: 16px;
+.product-copy > p:not(.eyebrow, .status) {
+  font-size: 1rem;
   color: var(--muted);
   max-width: 560px;
 }
 .product-copy .actions {
-  margin-top: 30px;
+  margin-top: 16px;
 }
 .product-copy .status {
-  margin-top: 28px;
+  margin-top: 18px;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+.product-copy .status-dot {
+  flex: none;
 }
 .product-visual {
   grid-column: span 5;
   border-radius: var(--radius-xl);
   min-height: 460px;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  position: relative;
+  gap: 20px;
+  padding: 20px 24px;
 }
 .product-visual.lavender {
   background-color: var(--lavender);
@@ -235,12 +245,34 @@
   border-radius: var(--radius-xl);
 }
 .visual-label {
-  position: absolute;
-  bottom: 24px;
-  left: 24px;
+  align-self: flex-start;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 0.75rem;
   color: var(--muted);
+}
+.paper-page {
+  overflow-wrap: anywhere;
+}
+.paper-page .eyebrow,
+.paper-page .feature-number {
+  font-size: 0.75rem;
+}
+.paper-page .btn {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.9375rem;
+}
+.paper-page .section h2 {
+  font-size: 2.25rem;
+}
+.paper-page .section h3 {
+  font-size: 1.375rem;
+}
+.paper-page .feature p,
+.paper-page .platform p:not(.eyebrow),
+.paper-page .notice,
+.paper-page .callout p:not(.eyebrow) {
+  font-size: 0.9375rem;
 }
 .game-cover {
   border-radius: var(--radius-lg);
@@ -741,8 +773,11 @@ figure {
   .product-hero {
     gap: 24px;
   }
+  .product-copy h1 {
+    font-size: 3.5rem;
+  }
   .product-copy h2 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   .product-visual {
     min-height: 380px;
@@ -837,11 +872,14 @@ figure {
     padding-block: 38px 48px;
     gap: 36px;
   }
-  .product-copy h2 {
-    font-size: 27px;
+  .product-copy h1 {
+    font-size: 2.375rem;
   }
-  .product-copy > p:not(.eyebrow) {
-    font-size: 14px;
+  .product-copy h2 {
+    font-size: 1.6875rem;
+  }
+  .paper-page .section h2 {
+    font-size: 1.75rem;
   }
   .product-visual {
     min-height: 400px;

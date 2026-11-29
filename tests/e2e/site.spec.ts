@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import updates from '../../src/data/updates.json' with { type: 'json' };
 // [zh route, en route, zh URL after switching back when it differs]
 const routes: Array<[string, string, string?]> = [
   ['/', '/en/'],
@@ -87,7 +88,14 @@ test('menu focus, reduced motion, search and history', async ({ page }) => {
   await expect(page.locator('[data-post]:visible')).toHaveCount(articleCount);
   await page.goto('/updates/');
   await page.locator('[data-filter-project="flash"]').click();
-  await expect(page.locator('[data-update]:visible')).toHaveCount(1);
+  const flashIds = updates
+    .filter((update) => update.project === 'flash')
+    .map((update) => update.id)
+    .sort();
+  const visibleUpdates = page.locator('[data-update]:visible');
+  await expect
+    .poll(() => visibleUpdates.evaluateAll((rows) => rows.map((row) => row.id).sort()))
+    .toEqual(flashIds);
 });
 test('old article links and content without scripts', async ({ page, browser }) => {
   await page.goto('/blog.html?p=20260926-S5g3_V#test');

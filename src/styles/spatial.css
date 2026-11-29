@@ -295,8 +295,7 @@
     height: 320px;
   }
   .home-hero h1,
-  .page-hero h1,
-  .product-copy h1 {
+  .page-hero h1 {
     font-size: clamp(36px, 10vw, 48px);
   }
   .club-banner {
