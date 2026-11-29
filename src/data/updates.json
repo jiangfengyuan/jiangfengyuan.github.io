@@ -4,8 +4,8 @@
     "date": "2026-11-22",
     "project": "flash",
     "title": {
-      "zh": "Flash Paper 开始三端首测准备",
-      "en": "Preparing the first public Flash Paper test"
+      "zh": "Flash 一闪开始筹备「Paper」大版本的三端首测",
+      "en": "Preparing the first public test of the Paper release for Flash 一闪"
     },
     "body": {
       "zh": "Paper 从当天的一页开始，把写作、按日期整理和周回顾连在一起。首测面向 iPhone、Android 手机和 Mac。三个渠道正在准备签名安装与设备验收，HarmonyOS 继续开发与回归。",

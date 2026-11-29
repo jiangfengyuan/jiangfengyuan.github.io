@@ -61,6 +61,9 @@ test('Paper shows its testing status before the localized progress link and resp
     const hero = page.locator('.product-copy');
     const status = hero.locator('.status');
     const progress = hero.locator('.actions a').first();
+    await expect(hero.getByRole('heading', { level: 1 })).toHaveAccessibleName('Flash 一闪');
+    await expect(page).toHaveTitle(/^Flash 一闪/);
+    await expect(status).toContainText('Paper');
     await expect(status).toContainText(prefix ? 'Public testing isn’t open yet' : '公开测试尚未开放');
     await expect(progress).toHaveAttribute('href', `${prefix}/updates/#flash-paper-alpha1`);
     const sizes = () =>
@@ -72,7 +75,7 @@ test('Paper shows its testing status before the localized progress link and resp
       document.documentElement.style.fontSize = '200%';
     });
     expect(await sizes()).toEqual(normal.map((n) => n * 2));
-    expect(await hero.locator('.paper-name').evaluate((el) => el.getClientRects().length)).toBe(1);
+    expect(await hero.locator('.wordmark-ending').evaluate((el) => el.getClientRects().length)).toBe(1);
     const state = await status.boundingBox();
     const action = await progress.boundingBox();
     expect(state && action && state.y + state.height <= action.y + 1).toBeTruthy();

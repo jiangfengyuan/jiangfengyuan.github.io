@@ -1,9 +1,9 @@
 [
   {
     "id": "flash",
-    "name": "Flash",
+    "name": "Flash 一闪",
     "subtitle": {
-      "zh": "一闪 · 留住每一个念头",
+      "zh": "留住每一个念头",
       "en": "A place for your passing thoughts"
     },
     "category": {
@@ -11,8 +11,8 @@
       "en": "Local-first · Native app"
     },
     "description": {
-      "zh": "写下灵感、记录情绪、安排任务，再回看这一周。Flash 在 iOS、Android、macOS 和 HarmonyOS 上原生开发，记录保存在本机。",
-      "en": "Capture ideas, record moods, plan tasks and look back on the week. Flash is developed natively for iOS, Android, macOS and HarmonyOS and keeps your entries on your device."
+      "zh": "写下灵感、记录情绪、安排任务，再回看这一周。Flash 一闪在 iOS、Android、macOS 和 HarmonyOS 上原生开发，记录保存在本机。",
+      "en": "Capture ideas, record moods, plan tasks and look back on the week. Flash 一闪 is developed natively for iOS, Android, macOS and HarmonyOS and keeps your entries on your device."
     },
     "status": {
       "zh": "Paper 1.0 Alpha 1 · 开发中",
