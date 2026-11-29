@@ -16,6 +16,7 @@ const { active = '' } = Astro.props;
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 // Static builds never see query or hash, so only the pathname is meaningful here.
 const currentPath = Astro.url.pathname;
+const currentPage = (href: string) => (hrefFor(href, locale) === currentPath ? 'page' : undefined);
 const langTarget: Locale = locale === 'zh' ? 'en' : 'zh';
 // A 404 can be served for any missing URL, so link to the other locale's 404 page instead.
 const isNotFound = /^\/(en\/)?404(\.html|\/)?$/.test(Astro.url.pathname);
@@ -147,19 +148,18 @@ const menus: Record<string, Group[]> = {
       aria-label={t({ zh: '主导航', en: 'Main navigation' }, locale)}
     >
       {links.map(([id, href, label]) => (
-        <div class="nav-entry" data-nav-entry={id}>
-          <a
-            class="nav-fallback"
-            href={hrefFor(href, locale)}
-            aria-current={active === id ? 'page' : undefined}
-          >
+        <div
+          class="nav-entry"
+          data-nav-entry={id}
+          data-current-section={active === id || undefined}
+        >
+          <a class="nav-fallback" href={hrefFor(href, locale)} aria-current={currentPage(href)}>
             <Text text={label} />
           </a>
           <button
             type="button"
             class="nav-trigger"
             data-nav-trigger={id}
-            aria-current={active === id ? 'page' : undefined}
             aria-expanded="false"
             aria-controls={`nav-panel-${id}`}
           >
@@ -259,7 +259,7 @@ const menus: Record<string, Group[]> = {
               <ul>
                 {column.items.map(([href, zh, en]) => (
                   <li>
-                    <a href={hrefFor(href, locale)}>
+                    <a href={hrefFor(href, locale)} aria-current={currentPage(href)}>
                       <Text text={{ zh, en }} />
                     </a>
                   </li>

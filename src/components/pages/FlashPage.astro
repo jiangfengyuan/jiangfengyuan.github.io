@@ -9,47 +9,55 @@ const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const p = projects.find((p) => p.id === 'flash')!;
 const platforms = [
   {
+    name: 'iOS',
+    stack: 'SwiftUI · SwiftData · iPhone',
+    body: {
+      zh: '在 iPhone 上写作，或从其他应用分享文字到 Flash。Paper 的首轮公开测试计划通过 TestFlight 提供。',
+      en: 'Write on iPhone or share text to Flash from another app. The first public Paper test is planned for TestFlight.',
+    },
+  },
+  {
     name: 'Android',
     stack: 'Kotlin · Compose · Room',
     body: {
-      zh: 'Material 与 Glass 两种主题，快速文本记录、日历任务与回顾。',
-      en: 'Material and Glass themes, quick text capture, calendar tasks and reviews.',
+      zh: '快速记下灵感，安排日历任务，按周回顾。Paper 计划提供签名 APK。',
+      en: 'Capture ideas, schedule tasks and revisit the week. A signed Paper APK is planned.',
     },
   },
   {
     name: 'macOS',
     stack: 'SwiftUI · SwiftData · universal2',
     body: {
-      zh: '原生桌面体验，菜单栏快速记录，统一备份导入与导出。',
-      en: 'A native desktop experience, menu-bar capture and shared backup import/export.',
+      zh: '用菜单栏快捷键写作，在桌面整理记录。Paper 计划提供经过公证的 Mac 下载包。',
+      en: 'Write from the menu bar and organize entries on your desktop. A notarized Paper download is planned.',
     },
   },
   {
     name: 'HarmonyOS',
     stack: 'ArkTS · ArkUI · Encrypted RDB',
     body: {
-      zh: '手机、折叠屏与平板布局，今日服务卡片、通知和系统主题。',
-      en: 'Layouts for phones, foldables and tablets, a Today service card, notifications and system themes.',
+      zh: '手机、折叠屏与平板布局。当前继续开发与回归测试，分发日期待定。',
+      en: 'Layouts for phones, foldables and tablets. Development and regression testing continue, with distribution timing still open.',
     },
   },
 ];
 ---
 
 <Base
-  title="Flash 一闪 — 留住每一个念头"
-  titleEn="Flash — A place for your passing thoughts"
+  title="Flash Paper — 留住每一个念头"
+  titleEn="Flash Paper — A place for your passing thoughts"
   description={p.description}
   image="/assets/social/flash.png"
   active="projects"
 >
-  <div class="container">
+  <div class="container paper-page">
     <section class="product-hero">
       <div class="product-copy">
         <p class="eyebrow">
           <Text text={p.category} />
         </p>
         <h1>
-          Flash<span class="wordmark-dot">.</span>
+          Flash <span class="paper-name">Paper<span class="wordmark-dot" aria-hidden="true">.</span></span>
         </h1>
         <h2>
           <Text
@@ -58,21 +66,32 @@ const platforms = [
           />
         </h2>
         <p>
-          <Text text={p.description} />
+          <Text
+            text={{
+              zh: 'Paper 是 Flash 的新版本。写下灵感、记录情绪、安排任务，所有记录都保存在本机。',
+              en: 'Paper is the next version of Flash. Keep your ideas, moods and tasks on your device.',
+            }}
+          />
         </p>
+        <span class="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <Text
+            text={{
+              zh: '1.0 Alpha 1 面向 iPhone、Android 手机和 Mac，公开测试尚未开放。',
+              en: '1.0 Alpha 1 · iPhone, Android phones and Mac. Public testing isn’t open yet.',
+            }}
+          />
+        </span>
         <div class="actions">
-          <a class="btn primary" href={p.action}>
-            <Text text={{ zh: '查看发布记录', en: 'View release history' }} />
+          <a class="btn primary" href={hrefFor('/updates/#flash-paper-alpha1', locale)}>
+            <Text text={{ zh: 'Paper 测试进展', en: 'Paper testing updates' }} />
+            <Icon />
+          </a>
+          <a class="btn" href={p.action}>
+            <Text text={{ zh: '历史版本', en: 'Past releases' }} />
             <Icon name="external" />
           </a>
-          <a class="btn" href={p.github}>
-            GitHub <Icon name="external" />
-          </a>
         </div>
-        <span class="status">
-          <span class="status-dot"></span>
-          <Text text={p.status} />
-        </span>
       </div>
       <div class="product-visual lavender ruled-grid" data-shared-media="flash">
         <div class="phone">
@@ -85,7 +104,9 @@ const platforms = [
             decoding="async"
           />
         </div>
-        <span class="visual-label">ANDROID / DEVELOPMENT PREVIEW</span>
+        <span class="visual-label">
+          <Text text={{ zh: 'Android 开发预览', en: 'ANDROID / DEVELOPMENT PREVIEW' }} />
+        </span>
       </div>
     </section>
     <section class="section section-bordered">
@@ -109,7 +130,7 @@ const platforms = [
     </section>
     <section class="section">
       <SectionHeading
-        eyebrow={{ zh: '原生三端', en: 'THREE NATIVE PLATFORMS' }}
+        eyebrow={{ zh: '原生平台', en: 'NATIVE PLATFORMS' }}
         title={{ zh: '不同设备，一样用心。', en: 'Different devices. The same care.' }}
       />
       <div class="platform-grid">
@@ -126,8 +147,8 @@ const platforms = [
       <p class="notice">
         <Text
           text={{
-            zh: '当前仍为三端 Alpha 候选阶段。HarmonyOS 真机、签名与部分系统能力，以及跨端互传验收仍待完成。开发截图展示实际界面，不代表正式发布状态。',
-            en: 'The three native apps are still at the Alpha candidate stage. HarmonyOS device validation, signing, some system capabilities and cross-platform transfer acceptance remain pending. Development screenshots show the real interface, not a released build.',
+            zh: 'Flash Paper 1.0 Alpha 1 正在准备 iPhone、Android 手机与 Mac 的首轮公开测试。Paper 下载和 TestFlight 邀请尚未开放。',
+            en: 'Flash Paper 1.0 Alpha 1 is in development for a first public test on iPhone, Android phones and Mac. Paper downloads and TestFlight invitations are pending.',
           }}
         />
       </p>
@@ -135,7 +156,9 @@ const platforms = [
     <section class="section">
       <div class="callout">
         <div>
-          <p class="eyebrow">WORK IN PROGRESS</p>
+          <p class="eyebrow">
+            <Text text={{ zh: '开发进展', en: 'WORK IN PROGRESS' }} />
+          </p>
           <h2>
             <Text
               text={{ zh: '正在一步步变得更好。', en: 'Getting better, a little at a time.' }}
@@ -144,15 +167,15 @@ const platforms = [
           <p>
             <Text
               text={{
-                zh: '功能依据公开主分支记录；历史 Android APK 不代表当前主分支版本。下载与安装条件以对应发布说明为准。',
-                en: 'Features reflect the public main branch. Historical Android APKs do not represent the current branch; refer to each release for installation requirements.',
+                zh: '发布记录保留早期 Android 版本。Paper 开放测试后，这里会提供安装条件、升级步骤和反馈入口。',
+                en: 'The release history includes the early Android build. Installation requirements, migration steps and feedback links will appear here when the Paper test opens.',
               }}
             />
           </p>
         </div>
-        <a class="btn" href={hrefFor('/updates/#flash-progress', locale)}>
-          <Text text={{ zh: '查看项目进展', en: 'Follow the progress' }} />
-          <Icon />
+        <a class="btn" href={p.github}>
+          <Text text={{ zh: 'GitHub 仓库', en: 'GitHub repository' }} />
+          <Icon name="external" />
         </a>
       </div>
     </section>

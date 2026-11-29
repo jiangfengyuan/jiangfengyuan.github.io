@@ -76,7 +76,7 @@
   transform: scaleX(0);
   transition: transform var(--motion-state) ease;
 }
-.nav-entry > :is(a, button)[aria-current='page']::after {
+.nav-entry[data-current-section] > :is(a, button)::after {
   transform: scaleX(1);
 }
 .nav-entry:is(:hover, :focus-within, [data-active-menu]) > :is(a, button) {
@@ -157,7 +157,7 @@
 .nav-column-label {
   margin: 0 0 15px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .nav-column ul {
   list-style: none;
@@ -169,7 +169,7 @@
 }
 .nav-column a {
   display: inline-block;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -233,7 +233,7 @@
   justify-content: space-between;
 }
 :root[data-compact-nav='true'] .site-header .nav-entry > :is(a, button) {
-  font-size: 26px;
+  font-size: 1.625rem;
   padding: 9px 0;
 }
 :root[data-compact-nav='true'] .site-header .nav-entry > :is(a, button)::after {
@@ -241,12 +241,6 @@
   inset-inline-end: auto;
   width: 24px;
   transform-origin: left;
-}
-:root[data-compact-nav='true']
-  .site-header
-  .nav-entry
-  > :is(a, button)[aria-current='page']::after {
-  transform: scaleX(1);
 }
 :root[data-compact-nav='true'] .site-header .nav-trigger {
   width: 100%;
@@ -258,20 +252,32 @@
   gap: 28px;
   padding-block: 18px 28px;
 }
+:root[data-compact-nav='true'] .site-header .nav-column a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+:root[data-compact-nav='true'] .site-header .nav-column li + li {
+  margin-top: 0;
+}
+:root[data-compact-nav='true'] .site-header .nav-panel :is(a, button):focus-visible {
+  outline-offset: -2px;
+}
 :root[data-compact-nav='true'] .site-header .nav-column-primary a {
-  font-size: 26px;
+  font-size: 1.625rem;
 }
 :root[data-compact-nav='true'] .site-header .nav-back {
   display: flex;
   gap: 8px;
   align-items: center;
-  width: fit-content;
+  width: 100%;
+  min-height: 44px;
   flex-shrink: 0;
   padding: 8px 0;
   color: var(--muted);
   background: none;
   border: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 @media (max-width: 760px) {
   .site-header .nav-shell {

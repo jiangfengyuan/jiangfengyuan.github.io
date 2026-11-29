@@ -81,7 +81,7 @@ test('mobile two-level sheet, focus cycle, resize and language', async ({ page }
 test('reduced motion and a scrollable short-screen sheet', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.setViewportSize({ width: 390, height: 420 });
-  await page.goto('/');
+  await page.goto('/flash/');
   await page.locator('[data-menu-toggle]').click();
   await page.locator('[data-nav-trigger="projects"]').click();
   expect(
@@ -89,9 +89,20 @@ test('reduced motion and a scrollable short-screen sheet', async ({ page }) => {
       .locator('[data-nav-dropdown]')
       .evaluate((el) => getComputedStyle(el).transitionDuration),
   ).toBe('0s');
-  const sheet = page.locator('#nav-panel-projects .nav-panel-inner');
+  const panel = page.locator('#nav-panel-projects');
+  await expect(page.locator('[data-nav-trigger="projects"]')).not.toHaveAttribute('aria-current');
+  await expect(panel.locator('[aria-current="page"]')).toHaveAttribute('href', '/flash/');
+  const contact = panel.locator('a[href="/about/#contact"]');
+  const target = await contact.evaluate((link) => {
+    const row = link.parentElement!.getBoundingClientRect();
+    const bounds = link.getBoundingClientRect();
+    return { height: bounds.height, uncovered: row.width - bounds.width };
+  });
+  expect(target.height).toBeGreaterThanOrEqual(44);
+  expect(target.uncovered).toBeLessThanOrEqual(1);
+  const sheet = panel.locator('.nav-panel-inner');
   expect(await sheet.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
-  await page.locator('#nav-panel-projects a[href="/about/#contact"]').click();
+  await contact.click();
   await expect(page).toHaveURL(/\/about\/#contact$/);
   await expect(page.locator('.site-header')).not.toHaveAttribute('data-navigation-open', '');
 });
