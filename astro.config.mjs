@@ -7,7 +7,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 export default defineConfig({
-  site: 'https://jiangfengyuan.github.io',
+  site: 'https://hayden-max.cn',
   output: 'static',
   prefetch: true,
   // Astro emits the CSP <meta> per page and hashes its own inline scripts, so script-src needs no 'unsafe-inline'.
