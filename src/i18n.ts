@@ -3,7 +3,7 @@ export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'zh';
 /** Locales served under a /<locale>/ prefix; the default locale lives at the root. */
 export const prefixedLocales = locales.filter((locale) => locale !== defaultLocale);
-/** The whole site exists in these; every other locale only has the DHGT page. */
+/** The other six locales only keep a redirect to the corresponding DHGT homepage. */
 export const siteLocales: readonly Locale[] = ['zh', 'en'];
 export const dhgtOnlyLocales = locales.filter((locale) => !siteLocales.includes(locale));
 
@@ -83,6 +83,22 @@ function isNonPagePath(href: string): boolean {
   return false;
 }
 
+export const dhgtOrigin = 'https://dhgtmotorsport.cn';
+// 只迁移已经在独立站发布的文章；未来同标签的个人文章仍在本站打开。
+const dhgtStories = new Set([
+  '20260827-uzA9yg',
+  '20260829-vFzG1c',
+  '20260913-04kgrl',
+  '20260918-noUv45',
+  '20260926-J7XyBw',
+  '20260926-S5g3_V',
+  '20260926-ukkgj5',
+  '20260930-iGVsbC',
+  '20261004-b45psV',
+  '20261011-SGGPQS',
+  '20261017-SGGP26',
+]);
+
 export function hrefFor(href: string, locale: Locale): string {
   if (typeof href !== 'string') return href;
 
@@ -97,11 +113,26 @@ export function hrefFor(href: string, locale: Locale): string {
 
   // Evaluate resource status without any locale prefix, so that /en/assets/... is treated
   // the same as /assets/... and not forced through locale rewriting.
-  if (isNonPagePath(pathForLocale(href, defaultLocale))) return href;
+  const bare = pathForLocale(href, defaultLocale);
+  if (isNonPagePath(bare)) return href;
 
-  // Pages that do not exist in a DHGT-only locale open in English.
-  if (!siteLocales.includes(locale) && !isDhgtPath(href)) return pathForLocale(href, 'en');
-  return pathForLocale(href, locale);
+  // pathForLocale 仍生成本站路径，保留旧文章的语言切换、归档地址和 RSS 标识。
+  const { pathname, search, hash } = splitPath(bare);
+  if (isDhgtPath(href)) return dhgtOrigin + pathForLocale('/', locale) + search + hash;
+  const language = siteLocales.includes(locale) ? locale : 'en';
+  const slug = pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1];
+  if (slug && dhgtStories.has(slug)) {
+    return dhgtOrigin + pathForLocale(`/blog/${slug}/`, language) + search + hash;
+  }
+  return pathForLocale(href, language);
+}
+
+/** 外站链接走浏览器原生导航，避免被站内转场和预取接管。 */
+export function linkFor(path: string, locale: Locale) {
+  const href = hrefFor(path, locale);
+  return href.startsWith(dhgtOrigin + '/')
+    ? { href, target: '_blank', rel: 'noopener noreferrer' }
+    : { href };
 }
 
 export function postSlug(post: {

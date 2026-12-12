@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Text from '../Text.astro';
 import Icon from '../Icon.astro';
 import { site } from '../../data/content';
-import { hrefFor, postSlug, type Locale } from '../../i18n';
+import { hrefFor, linkFor, postSlug, type Locale } from '../../i18n';
 import '../../styles/article.css';
 import '../../styles/article-open.css';
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 }
 const { post, previous, next } = Astro.props;
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
-const postHref = (p: CollectionEntry<'posts'>) => hrefFor(`/blog/${postSlug(p)}/`, locale);
+const postLink = (p: CollectionEntry<'posts'>) => linkFor(`/blog/${postSlug(p)}/`, locale);
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const publishedLabel = post.data.publishedAt
@@ -32,7 +32,7 @@ const schema = {
   datePublished: post.data.publishedAt || post.data.date,
   author: { '@type': 'Person', name: 'Hayden', url: site + hrefFor('/about/', locale) },
   inLanguage: post.data.language === 'zh' ? 'zh-CN' : 'en',
-  mainEntityOfPage: site + postHref(post),
+  mainEntityOfPage: new URL(Astro.url.pathname, site).href,
   image: new URL(post.data.cover || '/assets/social/blog.png', site).href,
 };
 ---
@@ -102,7 +102,7 @@ const schema = {
       </div>
       <nav class="article-nav" aria-label={locale === 'zh' ? '文章导航' : 'Article navigation'}>
         {previous && (
-          <a href={postHref(previous)}>
+          <a {...postLink(previous)}>
             <span class="eyebrow">
               <Text text={{ zh: '上一篇', en: 'Previous' }} />
             </span>
@@ -110,7 +110,7 @@ const schema = {
           </a>
         )}
         {next && (
-          <a href={postHref(next)}>
+          <a {...postLink(next)}>
             <span class="eyebrow">
               <Text text={{ zh: '下一篇', en: 'Next' }} />
             </span>

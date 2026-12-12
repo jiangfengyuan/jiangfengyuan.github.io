@@ -104,12 +104,19 @@ test('postSlug ignores translationOf on Chinese articles', () => {
   );
 });
 
-test('DHGT-only locales keep the DHGT page and send every other page to English', () => {
+test('DHGT routes are localized externally while ordinary pages fall back to English', () => {
   assert.equal(localeFromPath('/ar/dhgt/'), 'ar');
   assert.equal(pathForLocale('/dhgt/', 'ja'), '/ja/dhgt/');
   assert.equal(pathForLocale('/fr/dhgt/?a=1#about', 'ko'), '/ko/dhgt/?a=1#about');
   assert.equal(pathForLocale('/ru/dhgt/', 'zh'), '/dhgt/');
-  assert.equal(hrefFor('/dhgt/', 'de'), '/de/dhgt/');
+  for (const locale of locales) {
+    const base = 'https://dhgtmotorsport.cn' + (locale === 'zh' ? '/' : '/' + locale + '/');
+    for (const path of ['/dhgt/', '/dhgt', '/dhgt.html', '/ja/dhgt/']) {
+      assert.equal(hrefFor(path + '?a=1#about', locale), base + '?a=1#about');
+    }
+  }
+  assert.equal(hrefFor('/assets/dhgt/track.webp', 'ar'), '/assets/dhgt/track.webp');
+  assert.equal(hrefFor('/updates/#dhgt-baseline', 'en'), '/en/updates/#dhgt-baseline');
   assert.equal(hrefFor('/about/', 'de'), '/en/about/');
   assert.equal(hrefFor('/blog/post/', 'ar'), '/en/blog/post/');
   assert.equal(hrefFor('/', 'fr'), '/en/');
@@ -126,4 +133,18 @@ test('every translation catalog has the same keys', async () => {
     assert.deepEqual(Object.keys(await read(lang)).sort(), expected, lang);
     assert.deepEqual(Object.keys(client[lang]).sort(), Object.keys(client.fr).sort(), lang);
   }
+});
+
+test('only selected bilingual story links migrate, preserving case, query and anchor', () => {
+  const url = '/blog/20260926-S5g3_V/?x=a%2Bb#report';
+  for (const lang of locales) {
+    const prefix = lang === 'zh' ? '' : '/en';
+    assert.equal(hrefFor(url, lang), 'https://dhgtmotorsport.cn' + prefix + url);
+    assert.equal(
+      hrefFor('/blog/20260926-S5g3_V-copy/', lang),
+      prefix + '/blog/20260926-S5g3_V-copy/',
+    );
+    assert.equal(hrefFor('/blog/', lang), prefix + '/blog/');
+  }
+  assert.equal(pathForLocale(url, 'en'), '/en' + url);
 });

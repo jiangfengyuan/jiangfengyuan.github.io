@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Text from './Text.astro';
-import { hrefFor, postSlug, type Locale } from '../i18n';
+import { linkFor, postSlug, type Locale } from '../i18n';
 import '../styles/article-open.css';
 interface Props {
   posts: CollectionEntry<'posts'>[];
@@ -12,12 +12,16 @@ const locale = (Astro.currentLocale ?? 'zh') as Locale;
 // DHGT-only locales list English articles inside a translated page.
 const foreign = (post: CollectionEntry<'posts'>) =>
   post.data.language === locale ? undefined : post.data.language;
-const postHref = (post: CollectionEntry<'posts'>) => hrefFor(`/blog/${postSlug(post)}/`, locale);
 // Same rule as ArticlePage's table of contents; the opening skeleton mirrors that layout.
 const hasToc = (post: CollectionEntry<'posts'>) =>
   ((post.rendered?.metadata?.headings ?? []) as { depth: number }[]).some(
     (h) => h.depth === 2 || h.depth === 3,
   );
+function postLink(post: CollectionEntry<'posts'>) {
+  const attrs = linkFor(`/blog/${postSlug(post)}/`, locale);
+  if (attrs.target) return attrs;
+  return { ...attrs, 'data-article-link': '', 'data-article-toc': hasToc(post) ? '' : undefined };
+}
 ---
 
 <div class:list={['post-list', { 'writing-index': searchable }]}>
@@ -55,11 +59,7 @@ const hasToc = (post: CollectionEntry<'posts'>) =>
           )}
         </div>
         <h3 lang={foreign(post)} dir={foreign(post) && 'ltr'}>
-          <a
-            href={postHref(post)}
-            data-article-link
-            data-article-toc={hasToc(post) ? '' : undefined}
-          >
+          <a {...postLink(post)}>
             {post.data.title}
           </a>
         </h3>
@@ -79,13 +79,7 @@ const hasToc = (post: CollectionEntry<'posts'>) =>
         />
       )}
       {!searchable && (
-        <a
-          class="post-row-arrow"
-          href={postHref(post)}
-          aria-label={post.data.title}
-          data-article-link
-          data-article-toc={hasToc(post) ? '' : undefined}
-        >
+        <a class="post-row-arrow" {...postLink(post)} aria-label={post.data.title}>
           <span aria-hidden="true">↗</span>
         </a>
       )}

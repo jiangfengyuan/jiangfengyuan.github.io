@@ -4,6 +4,11 @@
 export function externalImages() {
   return (tree) => {
     function walk(node) {
+      // 只对已迁移的社团链接补齐外链属性，不放宽作者 HTML 的清洗规则。
+      if (node.tagName === 'a' && node.properties?.href?.startsWith('https://dhgtmotorsport.cn/')) {
+        node.properties.target = '_blank';
+        node.properties.rel = ['noopener', 'noreferrer'];
+      }
       if (node.type === 'element' && node.tagName === 'img') {
         const src = String(node.properties?.src || '');
         if (/^https?:\/\//i.test(src)) {

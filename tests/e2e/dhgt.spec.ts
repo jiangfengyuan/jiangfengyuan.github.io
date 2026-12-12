@@ -1,57 +1,11 @@
+import { globSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { club, stories } from './dhgt-fixtures';
 
-const languages = [
-  ['/dhgt/', 'zh-CN', 'ltr'],
-  ['/en/dhgt/', 'en', 'ltr'],
-  ['/fr/dhgt/', 'fr', 'ltr'],
-  ['/ko/dhgt/', 'ko', 'ltr'],
-  ['/de/dhgt/', 'de', 'ltr'],
-  ['/ru/dhgt/', 'ru', 'ltr'],
-  ['/ar/dhgt/', 'ar', 'rtl'],
-  ['/ja/dhgt/', 'ja', 'ltr'],
-] as const;
-
-for (const [route, lang, dir] of languages) {
-  test(`DHGT page in ${lang} is accessible and stays inside the viewport`, async ({ page }) => {
-    await page.goto(route);
-    await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page.locator('html')).toHaveAttribute('dir', dir);
-    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(9);
-    for (const width of [360, 768, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
-      ).toBe(true);
-    }
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
-      .analyze();
-    expect(violations.map((v) => v.id)).toEqual([]);
-  });
-}
-
-test('the whole DHGT page, header and footer included, uses the Night tokens', async ({ page }) => {
-  await page.goto('/en/dhgt/');
-  const styles = await page.evaluate(() => {
-    const read = (selector: string) => getComputedStyle(document.querySelector(selector)!);
-    return {
-      body: read('body').backgroundColor,
-      font: read('body').fontFamily,
-      footer: read('.site-footer').fontFamily,
-      wordmark: read('.site-header .wordmark').fontFamily,
-      kicker: read('.dhgt-page .eyebrow').fontFamily,
-      radius: read('.nav-shell').borderTopLeftRadius,
-      feature: read('.dhgt-page .feature').borderBottomLeftRadius,
-    };
-  });
-  expect(styles.body).toBe('rgb(11, 16, 38)');
-  for (const font of [styles.font, styles.footer, styles.wordmark, styles.kicker]) {
-    expect(font).toMatch(/^Futura/);
-  }
-  expect(styles.radius).toBe('0px');
-  expect(styles.feature).toBe('0px');
-  await expect(page.locator('[data-theme-toggle]')).toHaveCount(0);
+test('legacy pages are not advertised as current pages in the sitemap', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap-0.xml')).text();
+  expect(sitemap).toContain('/projects/');
+  expect(sitemap).not.toMatch(/\/dhgt(?:\.html|\/)/i);
 });
 
 test('DHGT cards elsewhere use the design, while the rest of the page does not', async ({
@@ -71,15 +25,59 @@ test('DHGT cards elsewhere use the design, while the rest of the page does not',
   await expect(page.locator('[data-theme-toggle]')).toBeVisible();
 });
 
-test('the language menu keeps the place on the page and links out in English', async ({ page }) => {
-  await page.goto('/dhgt/#about');
-  await page.locator('[data-lang-menu] summary').click();
-  await page.locator('a[data-lang-target="ar"]').click();
-  await expect(page).toHaveURL(/\/ar\/dhgt\/#about$/);
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.locator('#site-nav a.nav-fallback').first()).toHaveAttribute('href', '/en/');
-  await page.goto('/fr/dhgt/');
-  await page.locator('[data-lang-menu] summary').click();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('[data-lang-menu]')).not.toHaveAttribute('open');
+test('every generated page uses safe, localized DHGT links and keeps language switches local', async ({
+  page,
+}) => {
+  // Inspect all static HTML, including pages without a nav test. Parsing inert HTML
+  // also lets us check the manual redirect links without running their scripts.
+  const pages = globSync('**/*.html', { cwd: 'dist' }).map((path) => ({
+    path: '/' + path.replace(/index\.html$/, ''),
+    html: readFileSync('dist/' + path, 'utf8'),
+  }));
+  expect(pages.map(({ path }) => path)).toContain('/en/projects/');
+  await page.route('**/*', (route) => route.abort());
+  const violations = await page.evaluate(
+    ({ pages, club, stories }) => {
+      const site = 'https://jiangfengyuan.github.io';
+      const errors: string[] = [];
+      for (const { path, html } of pages) {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const lang = doc.documentElement.lang;
+        const prefix = lang === 'zh-CN' ? '/' : '/' + lang + '/';
+        for (const anchor of doc.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+          const href = anchor.getAttribute('href')!;
+          if (href.startsWith('#')) continue;
+          const url = new URL(href, site + path);
+          if (anchor.matches('[data-lang-link], [data-lang-hint-link]')) {
+            if (url.origin !== site) errors.push(path + ' → ' + href);
+            continue;
+          }
+          if (url.origin === site) {
+            const id = url.pathname.match(/^\/(?:en\/)?blog\/([^/]+)\/?$/)?.[1];
+            if (
+              /^\/(?:[a-z]{2}\/)?dhgt(?:\.html|\/)?$/i.test(url.pathname) ||
+              (id && stories.includes(id))
+            )
+              errors.push(path + ' → ' + href);
+          } else if (url.hostname === 'dhgtmotorsport.cn') {
+            const expected = club + prefix;
+            if (
+              !href.startsWith(expected) ||
+              (prefix === '/' && /^\/[a-z]{2}\//.test(url.pathname)) ||
+              anchor.target !== '_blank' ||
+              !anchor.relList.contains('noopener') ||
+              !anchor.relList.contains('noreferrer') ||
+              anchor.matches(
+                '[data-article-link], [data-article-toc], [data-shared-link], [data-shared-trigger]',
+              )
+            )
+              errors.push(path + ' → ' + anchor.outerHTML);
+          }
+        }
+      }
+      return errors;
+    },
+    { pages, club, stories },
+  );
+  expect(violations).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import { openLocalStory } from './dhgt-fixtures';
 import { expect, test } from '@playwright/test';
 
 test('the writing divider draws once while scrolling or returning from a story', async ({
@@ -23,7 +24,7 @@ test('the writing divider draws once while scrolling or returning from a story',
   await expect.poll(playCount).toBe(1);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await section.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-  await section.locator('h3 a').first().click();
+  await openLocalStory(section.locator('h3 a').first());
   await expect(page).toHaveURL(/\/en\/blog\/.+\//);
   await page.goBack();
   await expect(section.locator('h3').first()).toBeVisible();

@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import { profile, publishedPosts, site } from './content';
-import { hrefFor, localeMeta, postSlug } from '../i18n';
+import { hrefFor, localeMeta, pathForLocale, postSlug } from '../i18n';
 
 type WritingLocale = 'zh' | 'en';
 
@@ -14,6 +14,8 @@ export async function writingFeed(locale: WritingLocale) {
       description: post.data.summary,
       pubDate: new Date(post.data.publishedAt || post.data.date),
       link: hrefFor('/blog/' + postSlug(post) + '/', locale),
+      // 已订阅的读者仍使用原文永久地址作为标识，避免新链接触发重复推送。
+      customData: `<guid isPermaLink="true">${site}${pathForLocale('/blog/' + postSlug(post) + '/', locale)}</guid>`,
     })),
     customData: '<language>' + localeMeta[locale].hreflang + '</language>',
   });

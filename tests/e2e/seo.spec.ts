@@ -1,3 +1,4 @@
+import { club, mockClub, openClub, stories } from './dhgt-fixtures';
 import { test, expect } from '@playwright/test';
 
 const site = 'https://jiangfengyuan.github.io';
@@ -16,79 +17,67 @@ test('canonical, hreflang, og:locale and RSS alternate are locale-aware', async 
     await expect(page.locator('link[hreflang="en-US"]')).toHaveAttribute('href', site + en);
     await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', site + zh);
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'zh_CN');
-    await expect(
-      page.locator('link[rel="alternate"][type="application/rss+xml"]'),
-    ).toHaveAttribute('href', '/rss.xml');
+    await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute(
+      'href',
+      '/rss.xml',
+    );
     await page.goto(en);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', site + en);
     await expect(page.locator('link[hreflang="zh-CN"]')).toHaveAttribute('href', site + zh);
     await expect(page.locator('link[hreflang="en-US"]')).toHaveAttribute('href', site + en);
     await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
-    await expect(
-      page.locator('link[rel="alternate"][type="application/rss+xml"]'),
-    ).toHaveAttribute('href', '/en/rss.xml');
+    await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute(
+      'href',
+      '/en/rss.xml',
+    );
   }
 });
 
-test('blog listings are scoped per language and match the search indexes', async ({
-  page,
-  request,
-}) => {
-  const zhIndex = (await (await request.get('/search-index.json')).json()) as Array<{
-    url: string;
-  }>;
-  const enIndex = (await (await request.get('/en/search-index.json')).json()) as Array<{
-    url: string;
-  }>;
-  expect(zhIndex.length).toBeGreaterThan(0);
-  expect(enIndex).toHaveLength(zhIndex.length);
+for (const prefix of ['', '/en']) {
+  test(`published links under ${prefix}/blog/ match search, RSS and stable GUIDs`, async ({
+    page,
+    request,
+  }) => {
+    const entries: Array<{ url: string }> = await (
+      await request.get(prefix + '/search-index.json')
+    ).json();
+    const urls = entries.map((item) => item.url);
+    const expected = stories.map((slug) => club + prefix + '/blog/' + slug + '/');
+    expect(urls).toEqual(expect.arrayContaining(expected));
+    expect(new Set(urls).size).toBe(urls.length);
+    await page.goto(prefix + '/blog/');
+    const links = page.locator('[data-post] h3 a');
+    const hrefs = await links.evaluateAll((items) => items.map((a) => a.getAttribute('href')));
+    expect(hrefs).toEqual(urls);
+    const rss = await (await request.get(prefix + '/rss.xml')).text();
+    const records = await page.evaluate((source) => {
+      const xml = new DOMParser().parseFromString(source, 'text/xml');
+      return Array.from(xml.querySelectorAll('item'), (item) => ({
+        link: item.querySelector('link')?.textContent,
+        guid: item.querySelector('guid')?.textContent,
+      }));
+    }, rss);
+    expect(records).toHaveLength(urls.length);
+    for (const link of expected) {
+      expect(records).toContainEqual({ link, guid: link.replace(club, site) });
+    }
+  });
 
-  await page.goto('/blog/');
-  const zhPosts = page.locator('[data-post]');
-  await expect(zhPosts).toHaveCount(zhIndex.length);
-  const zhHrefs = await zhPosts.locator('h3 a').evaluateAll((els) =>
-    els.map((el) => el.getAttribute('href') ?? ''),
-  );
-  expect(zhHrefs.length).toBe(zhIndex.length);
-  for (const href of zhHrefs) expect(href).toMatch(/^\/blog\/[^/]+\/$/);
-  await page.goto('/en/blog/');
-  const enPosts = page.locator('[data-post]');
-  await expect(enPosts).toHaveCount(enIndex.length);
-  const enHrefs = await enPosts.locator('h3 a').evaluateAll((els) =>
-    els.map((el) => el.getAttribute('href') ?? ''),
-  );
-  expect(enHrefs.length).toBe(enIndex.length);
-  for (const href of enHrefs) expect(href).toMatch(/^\/en\/blog\/[^/]+\/$/);
-  const zhSlugs = zhHrefs.map((h) => h.replace(/^\/blog\/|\/$/g, '')).sort();
-  const enSlugs = enHrefs.map((h) => h.replace(/^\/en\/blog\/|\/$/g, '')).sort();
-  expect(enSlugs).toEqual(zhSlugs);
-  const zhIndexSlugs = zhIndex.map((e) => e.url.replace(/^\/blog\/|\/$/g, '')).sort();
-  const enIndexSlugs = enIndex.map((e) => e.url.replace(/^\/en\/blog\/|\/$/g, '')).sort();
-  expect(zhSlugs).toEqual(zhIndexSlugs);
-  expect(enSlugs).toEqual(enIndexSlugs);
-});
-
-test('previous and next links stay within the same language', async ({ page }) => {
-  await page.goto('/en/blog/20261004-b45psV/');
-  const enNav = page.locator('.article-nav a');
-  await expect(enNav).toHaveCount(2);
-  for (const href of await enNav.evaluateAll((els) =>
-    els.map((el) => el.getAttribute('href') ?? ''),
-  )) {
-    expect(href).toMatch(/^\/en\/blog\/[^/]+\/$/);
-  }
-  await enNav.first().click();
-  await expect(page).toHaveURL(/\/en\/blog\/[^/]+\/$/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await page.goto('/blog/20261004-b45psV/');
-  const zhNav = page.locator('.article-nav a');
-  await expect(zhNav).toHaveCount(2);
-  for (const href of await zhNav.evaluateAll((els) =>
-    els.map((el) => el.getAttribute('href') ?? ''),
-  )) {
-    expect(href).toMatch(/^\/blog\/[^/]+\/$/);
-  }
-});
+  test(`previous and next links under ${prefix}/blog/ open the localized club article`, async ({
+    page,
+  }) => {
+    await mockClub(page.context());
+    await page.route('https://mmbiz.qpic.cn/**', (route) => route.abort());
+    await page.goto(prefix + '/blog/20261004-b45psV/');
+    const nav = page.locator('.article-nav a');
+    const previous = prefix + '/blog/20260930-iGVsbC/';
+    const next = prefix + '/blog/20261011-SGGPQS/';
+    await expect(nav).toHaveCount(2);
+    await expect(nav.last()).toHaveAttribute('href', club + next);
+    await openClub(page, nav.first(), previous);
+    await expect(page.locator('html')).toHaveAttribute('lang', prefix ? 'en' : 'zh-CN');
+  });
+}
 
 test('RSS feeds and search indexes cover every published post per language', async ({
   request,
@@ -107,9 +96,7 @@ test('RSS feeds and search indexes cover every published post per language', asy
   expect(zhRss).toContain('维斯塔潘');
 });
 
-test('external links are noopener and main pages carry CSP and referrer meta', async ({
-  page,
-}) => {
+test('external links are noopener and main pages carry CSP and referrer meta', async ({ page }) => {
   const routes = [
     '/',
     '/projects/',
@@ -131,10 +118,10 @@ test('external links are noopener and main pages carry CSP and referrer meta', a
       expect(rel, route).toContain('noopener');
       expect(rel, route).toContain('noreferrer');
     }
-    await expect(
-      page.locator('meta[http-equiv="Content-Security-Policy"]'),
-      route,
-    ).toHaveAttribute('content', /.+/);
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]'), route).toHaveAttribute(
+      'content',
+      /.+/,
+    );
     await expect(page.locator('meta[name="referrer"]'), route).toHaveAttribute('content', /.+/);
   }
 });

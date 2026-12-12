@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { mockClub, openClub } from './dhgt-fixtures';
 import AxeBuilder from '@axe-core/playwright';
 const routes = [
   '/',
   '/projects/',
   '/flash/',
   '/republica/',
-  '/dhgt/',
   '/blog/',
   '/updates/',
   '/about/',
@@ -19,7 +19,6 @@ const enRoutes = [
   '/en/projects/',
   '/en/flash/',
   '/en/republica/',
-  '/en/dhgt/',
   '/en/blog/',
   '/en/updates/',
   '/en/about/',
@@ -374,7 +373,7 @@ test('large text, script-free content and keyboard viewport keep controls reacha
     viewport: { width: 390, height: 844 },
   });
   const plain = await context.newPage();
-  for (const route of ['/', '/projects/', '/flash/', '/dhgt/', '/blog/20261004-b45psV/']) {
+  for (const route of ['/', '/projects/', '/flash/', '/blog/20261004-b45psV/']) {
     await plain.goto('http://127.0.0.1:4330' + route);
     await expect(plain.locator('main')).toBeVisible();
     await expect(plain.locator('a[href="/blog/"]').first()).toBeVisible();
@@ -504,8 +503,8 @@ test('detail feedback keeps keyboard, reduced-motion and script-free fallbacks',
 
 test('scroll entrance duration matches --motion-enter token', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 600 });
-  await page.goto('/dhgt/');
-  const metric = page.locator('.qr-panel').first();
+  await page.goto('/republica/');
+  const metric = page.locator('.metric').first();
   await metric.scrollIntoViewIfNeeded();
   const waapiCount = () =>
     metric.evaluate(
@@ -529,7 +528,7 @@ test('scroll entrance duration matches --motion-enter token', async ({ page }) =
   expect(tokenMs).toBe(380);
 });
 
-test('club page styles follow the route when opening a home portfolio entry and going back', async ({
+test('opening the external club portfolio entry leaves the original page and styles intact', async ({
   page,
 }) => {
   const clubStylesLoaded = () =>
@@ -540,16 +539,13 @@ test('club page styles follow the route when opening a home portfolio entry and 
         ),
       ),
     );
+  await mockClub(page.context());
   for (const prefix of ['', '/en']) {
     await page.goto(prefix + '/');
-    const club = page.locator('#projects [data-shared-link="dhgt"]');
-    await expect(club).toBeVisible();
+    const link = page.locator('#projects [data-brand="dhgt"] a.project-entry');
+    await expect(link).toBeVisible();
     expect(await clubStylesLoaded()).toBe(false);
-    await club.click();
-    await expect(page).toHaveURL(new RegExp(prefix + '/dhgt/$'));
-    await expect.poll(clubStylesLoaded).toBe(true);
-    await page.goBack();
-    await expect(club).toBeVisible();
-    await expect.poll(clubStylesLoaded).toBe(false);
+    await openClub(page, link, prefix + '/');
+    expect(await clubStylesLoaded()).toBe(false);
   }
 });

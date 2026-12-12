@@ -7,8 +7,14 @@ const locale = (Astro.currentLocale ?? 'zh') as Locale;
 
 <Base title="页面未找到 — Hayden" titleEn="Page not found — Hayden" noindex>
   {locale === 'zh' && <script is:inline slot="head">
-    // GitHub Pages serves the root 404.html for every missing URL; send missing prefixed paths to the English 404.
-    if (/^\/(en|fr|ko|de|ru|ar|ja)(\/|$)/.test(location.pathname)) location.replace('/en/404/');
+    // 旧文章中印过大写 /DHGT，GitHub Pages 的静态文件路径区分大小写。
+    const club = location.pathname.match(/^\/(?:(en|fr|ko|de|ru|ar|ja)\/)?dhgt(?:\/|\.html)?$/i);
+    if (club) {
+      const prefix = club[1] ? '/' + club[1].toLowerCase() : '';
+      location.replace('https://dhgtmotorsport.cn' + prefix + '/' + location.search + location.hash);
+    } else if (/^\/(en|fr|ko|de|ru|ar|ja)(\/|$)/.test(location.pathname)) {
+      location.replace('/en/404/');
+    }
   </script>}
   <div class="container">
     <section class="page-hero">

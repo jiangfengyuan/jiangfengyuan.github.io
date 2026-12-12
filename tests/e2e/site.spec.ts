@@ -1,3 +1,4 @@
+import { club, mockClub, openLocalStory } from './dhgt-fixtures';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import updates from '../../src/data/updates.json' with { type: 'json' };
@@ -82,7 +83,7 @@ test('menu focus, reduced motion, search and history', async ({ page }) => {
   await expect(page.locator('[data-filter-empty]')).toBeVisible();
   await input.fill('');
   await expect(page.locator('[data-post]:visible')).toHaveCount(articleCount);
-  await page.locator('[data-post] h3 a').first().click();
+  await openLocalStory(page.locator('[data-post] h3 a').first());
   await expect(page.locator('.article-content')).toBeVisible();
   await page.goBack();
   await expect(page.locator('[data-post]:visible')).toHaveCount(articleCount);
@@ -98,14 +99,19 @@ test('menu focus, reduced motion, search and history', async ({ page }) => {
     .toEqual(flashIds);
 });
 test('old article links and content without scripts', async ({ page, browser }) => {
-  await page.goto('/blog.html?p=20260926-S5g3_V#test');
-  await expect(page).toHaveURL(/\/blog\/20260926-S5g3_V\/#test/);
-  await page.goto('/blog.html?p=20261011-SGGPQS');
-  await expect(page).toHaveURL(/\/blog\/20261011-SGGPQS\//);
+  await mockClub(page.context());
+  for (const [old, target] of [
+    ['/blog.html?p=20260926-S5g3_V#test', '/blog/20260926-S5g3_V/#test'],
+    ['/blog.html?p=20261011-SGGPQS', '/blog/20261011-SGGPQS/'],
+    ['/blog.html?p=20261017-SGGP26', '/blog/20261017-SGGP26/'],
+    ['/blog/?p=20260913-04kgrl', '/blog/20260913-04kgrl/'],
+    ['/en/blog/?p=20260913-04kgrl&via=email#report', '/en/blog/20260913-04kgrl/?via=email#report'],
+  ]) {
+    await page.goto(old, { waitUntil: 'commit' });
+    await expect(page).toHaveURL(club + target);
+  }
   await page.goto('/flash.html');
   await expect(page).toHaveURL(/\/flash\/$/);
-  await page.goto('/blog/?p=20260913-04kgrl');
-  await expect(page).toHaveURL(/\/blog\/20260913-04kgrl\//);
   const context = await browser.newContext({
     javaScriptEnabled: false,
     viewport: { width: 390, height: 900 },
@@ -119,7 +125,9 @@ test('old article links and content without scripts', async ({ page, browser }) 
   await nojs.goto('/blog/20260926-ukkgj5/');
   await expect(nojs.locator('.toc a')).toHaveCount(8);
   await nojs.goto('/blog.html?p=20260926-S5g3_V');
-  await expect(nojs.locator('a[href="/blog/20260926-S5g3_V/"]')).toBeVisible();
+  await expect(
+    nojs.locator('a[href="https://dhgtmotorsport.cn/blog/20260926-S5g3_V/"]'),
+  ).toBeVisible();
   await nojs.goto('/en/about/');
   await expect(nojs.locator('html')).toHaveAttribute('lang', 'en');
   await expect(nojs.locator('#site-nav a[href="/en/blog/"]')).toBeVisible();

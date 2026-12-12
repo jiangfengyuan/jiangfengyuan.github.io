@@ -20,7 +20,7 @@ npm run test:e2e
 ## 页面和内容
 
 - `/` 以 Flash 一闪的 Android 实际界面作作品封面，后续展示 Cloud Republic、DHGT 与近期写作；`/projects/` 为完整作品目录，`/about/` 为个人资料与联系。
-- `/flash/`、`/republica/`、`/dhgt/`：独立产品和社团页面。
+- `/flash/`、`/republica/` 为独立产品页。原 `/dhgt/`、`/dhgt.html` 及七种外语版本跳转至 [DHGT 独立官网](https://dhgtmotorsport.cn/) 的对应语言首页。启用脚本时保留查询参数和章节锚点，禁用脚本时仍可通过自动刷新或页内链接进入对应语言首页。
 - `/blog/` 写作列表；`/blog/<ID>/` 预渲染文章；`/updates/` 项目动态。
 - `/blog-admin/` 文章导入工具：仅在本地 `npm run dev` 时可用；线上构建只输出说明页（noindex，不进入导航或 sitemap）。
 - 英文站位于 `/en/` 下，路由与中文一一对应（如 `/en/about/`、`/en/blog/<ID>/`），并有独立的 `/en/rss.xml` 与 `/en/search-index.json`。
@@ -52,6 +52,8 @@ npm run test:e2e
 ## 兼容与部署
 
 `/*.html` 是迁移用的 noindex 双语跳转桩，保留旧扁平链接的查询参数与锚点，不是旧页面内容；`/blog?p=ID` 和 `/blog.html?p=ID` 跳转到对应文章。无脚本访问旧文章链接时仍可从文章目录选择 ID。
+
+已迁到 DHGT 官网的 11 篇双语文章由 `src/i18n.ts` 中的 `dhgtStories` 清单确定。导航、搜索、RSS 和文章前后篇指向独立站，本站文章 URL、语言切换与 RSS GUID 继续保留。新增个人文章默认在本站打开。扁平页 `public/blog.html` 保留历史 ID 入口，列表同时用于无脚本访问和查询参数跳转。
 
 GitHub 仓库 **Settings → Pages → Build and deployment → Source** 使用 **GitHub Actions**。推送 `main` 后运行 `.github/workflows/pages.yml`，执行依赖安装、内容测试、类型检查和静态构建，再发布 `dist/`。PR 仅构建，不部署。
 

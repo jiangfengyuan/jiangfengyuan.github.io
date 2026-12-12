@@ -5,7 +5,6 @@ const routes = [
   '/projects/',
   '/flash/',
   '/republica/',
-  '/dhgt/',
   '/blog/',
   '/updates/',
   '/about/',
@@ -38,7 +37,6 @@ test('pages, theme switch and language switch raise no CSP violations', async ({
     );
   for (const route of routes) {
     await page.goto(route);
-    // The DHGT page has one theme, so no toggle.
     const toggle = page.locator('[data-theme-toggle]');
     if (await toggle.count()) await toggle.click();
     await page.waitForTimeout(500);

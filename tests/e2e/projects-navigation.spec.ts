@@ -51,9 +51,9 @@ async function observeSwaps(page: Page) {
 for (const [path, project, attr] of [
   ['/en/', 'flash', 'shared-trigger'],
   ['/projects/', 'republica', 'shared-link'],
-  ['/en/projects/', 'dhgt', 'shared-link'],
+  ['/en/projects/', 'flash', 'shared-link'],
 ]) {
-  test(`${project} shares its image both ways and restores the originating link on history travel`, async ({
+  test(`${project} from ${path} shares its image both ways and restores the originating link on history travel`, async ({
     page,
   }) => {
     await page.goto(path);
@@ -72,7 +72,6 @@ for (const [path, project, attr] of [
     expect(forward).toMatchObject({ direction: 'forward', motion: 'project' });
     expect(forward.old).toBeTruthy();
     expect(forward.next).toBeTruthy();
-    if (project === 'dhgt') expect(forward.old).not.toBe(forward.next);
 
     // Use the real history traversal, where Astro supplies no source element.
     await page.goBack();
@@ -104,21 +103,21 @@ for (const [path, project, attr] of [
   });
 }
 
-test('a DHGT language change keeps its fragment and never borrows the project snapshot', async ({
+test('a language change keeps its fragment and never borrows the project snapshot', async ({
   page,
 }) => {
-  await page.goto('/en/dhgt/#wechat');
+  await page.goto('/en/about/#contact');
   await observeSwaps(page);
-  const arabic = page.locator('a[data-lang-target="ar"]').first();
+  const language = page.locator('a[data-lang-toggle]');
   // Activate the existing language link without scrolling the reading position
   // back to the header to operate its menu.
-  await arabic.evaluate((link: HTMLAnchorElement) => link.click());
-  await expect(page).toHaveURL(/\/ar\/dhgt\/#wechat$/);
-  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await language.evaluate((link: HTMLAnchorElement) => link.click());
+  await expect(page).toHaveURL('/about/#contact');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
   await expect.poll(() => samples(page)).toHaveLength(1);
   expect((await samples(page))[0]).toMatchObject({ motion: 'language', old: null, next: null });
   await page.goBack();
-  await expect(page).toHaveURL(/\/en\/dhgt\/#wechat$/);
+  await expect(page).toHaveURL(/\/en\/about\/#contact$/);
   await expect.poll(() => samples(page)).toHaveLength(2);
   expect((await samples(page))[1]).toMatchObject({ motion: 'language', old: null, next: null });
 });
@@ -160,6 +159,9 @@ test('choosing another project during preparation leaves a single correct snapsh
 }) => {
   await page.goto('/en/projects/');
   await observeSwaps(page);
+  const nextProject = page.locator('[data-shared-link="republica"]');
+  const nextImage = await nextProject.locator('img').getAttribute('src');
+  expect(nextImage).toBeTruthy();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.evaluate(() => {
@@ -167,19 +169,19 @@ test('choosing another project during preparation leaves a single correct snapsh
       'astro:before-preparation',
       () => {
         queueMicrotask(() =>
-          document.querySelector<HTMLAnchorElement>('[data-shared-link="dhgt"]')!.click(),
+          document.querySelector<HTMLAnchorElement>('[data-shared-link="republica"]')!.click(),
         );
       },
       { once: true },
     );
   });
   await page.locator('[data-shared-link="flash"]').click();
-  await expect(page).toHaveURL(/\/en\/dhgt\/$/);
+  await expect(page).toHaveURL(/\/en\/republica\/$/);
   const log = await samples(page);
   expect(log).toHaveLength(1);
-  expect(log[0].old).toContain('intro.webp');
+  expect(log[0].old).toBe(nextImage);
   await expect(page.locator('img[style*="project-visual"]')).toHaveCount(0);
   await page.goBack();
-  await expect(page.locator('[data-shared-link="dhgt"]')).toBeFocused();
+  await expect(page.locator('[data-shared-link="republica"]')).toBeFocused();
   expect(errors).toEqual([]);
 });

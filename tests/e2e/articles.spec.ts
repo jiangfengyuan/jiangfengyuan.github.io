@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { club } from './dhgt-fixtures';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 // Chinese originals; each has an English translation served at /en/blog/<same id>/.
@@ -16,7 +17,22 @@ test('articles reflow, maintain image proportions and theme contrast', async ({ 
     }),
   );
   for (const id of articleRoutes) {
-    await page.goto(id);
+    const response = await page.goto(id);
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveURL(id);
+    const canonical = 'https://jiangfengyuan.github.io' + id;
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
+    const schema = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(JSON.parse(schema!).mainEntityOfPage).toBe(canonical);
+    if (id.endsWith('/20261011-SGGPQS/')) {
+      const url = club + (id.startsWith('/en/') ? '/en/' : '/');
+      const link = page.locator('.article-content a[href="' + url + '"]');
+      await expect(link).toHaveText('DHGTMotorsport.cn');
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(page.locator('.article-content')).not.toContainText(
+        /jiangfengyuan\.github\.io\/dhgt/i,
+      );
+    }
     for (const theme of ['light', 'dark']) {
       await page.evaluate((theme) => (document.documentElement.dataset.theme = theme), theme);
       await page.waitForTimeout(250);

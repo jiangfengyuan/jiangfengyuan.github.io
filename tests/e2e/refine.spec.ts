@@ -16,7 +16,7 @@ test('header gains a scrolled state with a more solid surface', async ({ page })
   await expect(header).not.toHaveAttribute('data-scrolled', '');
 });
 
-test('home to Flash shares the phone visual like Republica and DHGT', async ({ page }) => {
+test('home to Flash shares the phone visual like Republica', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   const link = page.locator('[data-shared-link="flash"]');
@@ -41,7 +41,8 @@ test('each localized home opens the featured project and exposes the project ind
     await expect(actions.nth(0)).toHaveAttribute('href', prefix + '/flash/');
     await expect(actions.nth(1)).toHaveAttribute('href', prefix + '/projects/');
     await expect(page.locator('#projects [data-shared-link="flash"]')).toHaveCount(0);
-    await expect(page.locator('#projects [data-shared-link="dhgt"]')).toBeVisible();
+    await expect(page.locator('#projects [data-brand="dhgt"] a.project-entry')).toBeVisible();
+    await expect(page.locator('#projects [data-shared-link="dhgt"]')).toHaveCount(0);
   }
 });
 

@@ -4,7 +4,7 @@ import Text from '../Text.astro';
 import CopyEmail from '../CopyEmail.astro';
 import Icon from '../Icon.astro';
 import { profile } from '../../data/content';
-import { hrefFor, type Locale } from '../../i18n';
+import { linkFor, type Locale } from '../../i18n';
 import '../../styles/dhgt-brand.css';
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 ---
@@ -65,7 +65,7 @@ const locale = (Astro.currentLocale ?? 'zh') as Locale;
             }}
           />
         </p>
-        <a class="text-link" href={hrefFor('/dhgt/', locale)}>
+        <a class="text-link" {...linkFor('/dhgt/', locale)}>
           <Text text={{ zh: '认识 DHGT', en: 'Meet DHGT' }} /> <span aria-hidden="true">↗</span>
         </a>
       </div>

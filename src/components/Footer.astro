@@ -3,7 +3,7 @@ import { t } from '../locales';
 import Text from './Text.astro';
 import CopyEmail from './CopyEmail.astro';
 import { profile } from '../data/content';
-import { hrefFor, type Locale } from '../i18n';
+import { hrefFor, linkFor, type Locale } from '../i18n';
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const newTab = (name: string) =>
   t({ zh: `${name}（在新标签页打开）`, en: `${name} (opens in a new tab)` }, locale);
@@ -46,7 +46,7 @@ const newTab = (name: string) =>
       >
         Bilibili ↗
       </a>
-      <a href={hrefFor('/dhgt/', locale)}>DHGT</a>
+      <a {...linkFor('/dhgt/', locale)} aria-label={newTab('DHGT')}>DHGT</a>
       <a href={locale === 'zh' ? '/rss.xml' : '/en/rss.xml'}>RSS</a>
       <a class="back-top" href="#main-content" data-back-top>
         <Text text={{ zh: '返回页首', en: 'Back to top' }} />

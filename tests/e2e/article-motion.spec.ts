@@ -1,3 +1,4 @@
+import { openLocalStory } from './dhgt-fixtures';
 import { test, expect, type Page } from '@playwright/test';
 
 // Opening an article from a Writing list (src/scripts/article-open.ts).
@@ -35,7 +36,7 @@ test('opening an article plays the staged entrance and leaves the page clean', a
   await page.goto('/blog/');
   const link = page.locator(`.post-row h3 a[href*="${withCover}"]`);
   const title = (await link.textContent())!.trim();
-  await link.click();
+  await openLocalStory(link);
 
   // The cover slides in over the list before the article replaces it.
   await expect(page.locator('.article-cover')).toHaveCount(1);
@@ -64,9 +65,9 @@ test('opening recent writing directly from the home page loads the article entra
   page,
 }) => {
   await page.goto('/en/');
-  const link = page.locator('main [data-article-link]').first();
+  const link = page.locator('main .post-row h3 a').first();
   const title = (await link.textContent())!.trim();
-  await link.click();
+  await openLocalStory(link);
   await expect(page.locator('.article-cover')).toHaveCount(1);
   await expect(page).toHaveURL(/\/en\/blog\/[^/]+\/$/);
   await expectSettled(page, title);
@@ -76,14 +77,14 @@ test('going back mid-entrance cancels it, and it replays afterwards', async ({ p
   await page.goto('/en/blog/');
   const link = page.locator(`.post-row h3 a[href*="${withoutCover}"]`);
   const title = (await link.textContent())!.trim();
-  await link.click();
+  await openLocalStory(link);
   await expect.poll(() => entering(page)).toBe(true);
   await page.goBack();
   await expect(page).toHaveURL(/\/en\/blog\/$/);
   await expect(page.locator('.article-cover, .article-shade')).toHaveCount(0);
   expect(await entering(page)).toBe(false);
 
-  await link.click();
+  await openLocalStory(link);
   await expect(page).toHaveURL(new RegExp(`/en/blog/${withoutCover}/$`));
   await expectSettled(page, title);
 });
@@ -92,7 +93,7 @@ test('the cover blocks further clicks on the list while it slides in', async ({ 
   await page.goto('/blog/');
   const link = page.locator(`.post-row h3 a[href*="${withCover}"]`);
   const box = (await link.boundingBox())!;
-  await link.click();
+  await openLocalStory(link);
   await page.mouse.click(box.x + 10, box.y + box.height / 2);
   await page.mouse.click(box.x + 10, box.y + box.height / 2);
   await expect(page.locator('.article-cover')).toHaveCount(1);
@@ -103,9 +104,9 @@ test('the cover blocks further clicks on the list while it slides in', async ({ 
 test('reduced motion opens the article in its final state', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const link = page.locator('.post-row h3 a[data-article-link]').first();
+  const link = page.locator('.post-row h3 a').first();
   const title = (await link.textContent())!.trim();
-  await link.click();
+  await openLocalStory(link);
   await expect(page).toHaveURL(/\/blog\/[^/]+\/$/);
   expect(await entering(page)).toBe(false);
   await expect(page.locator('.article-cover')).toHaveCount(0);
@@ -117,7 +118,7 @@ test('the article loads even if the cover animation never finishes', async ({ pa
   await page.goto('/blog/');
   const link = page.locator(`.post-row h3 a[href*="${withCover}"]`);
   const title = (await link.textContent())!.trim();
-  await link.click();
+  await openLocalStory(link);
   // Freeze the slide-in, as a hidden tab would.
   await page.waitForFunction(
     () => document.querySelector('.article-cover')?.getAnimations().length,
@@ -131,7 +132,7 @@ test('hiding the tab mid-entrance shows the finished article', async ({ page }) 
   await page.goto('/blog/');
   const link = page.locator(`.post-row h3 a[href*="${withCover}"]`);
   const title = (await link.textContent())!.trim();
-  await link.click();
+  await openLocalStory(link);
   await expect.poll(() => entering(page)).toBe(true);
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
@@ -163,7 +164,7 @@ test('the article swaps in under the cover without a painted view transition', a
   await page.goto('/blog/');
   const link = page.locator(`.post-row h3 a[href*="${withCover}"]`);
   const title = (await link.textContent())!.trim();
-  await link.click();
+  await openLocalStory(link);
   await expect(page).toHaveURL(new RegExp(`/blog/${withCover}/$`));
   await expectSettled(page, title);
   expect(await page.evaluate(() => (window as unknown as { painted: number }).painted)).toBe(0);

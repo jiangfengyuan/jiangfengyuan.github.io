@@ -1,249 +1,39 @@
 ---
-import { t } from '../../locales';
-import Base from '../../layouts/Base.astro';
-import Text from '../Text.astro';
-import SectionHeading from '../SectionHeading.astro';
-import PostList from '../PostList.astro';
-import club from '../../data/dhgt.json';
-import { Picture } from 'astro:assets';
-import banner from '../../assets/dhgt/track.jpg';
-import { projects, publishedPosts } from '../../data/content';
-import { hrefFor, postSlug, type Locale } from '../../i18n';
-import '../../styles/dhgt.css';
-const locale = (Astro.currentLocale ?? 'zh') as Locale;
-const p = projects.find((p) => p.id === 'dhgt')!;
-// Chinese originals carry the canonical tags; match related posts in any locale
-// by their shared slug so English tag wording never has to be mirrored here.
-const dhgtTagSet = new Set(['DHGT', '赛车', 'F1', '赛事', 'F1周报']);
-const dhgtSlugs = new Set(
-  (await publishedPosts('zh'))
-    .filter((post) => post.data.tags.some((tag) => dhgtTagSet.has(tag)))
-    .map((post) => post.data.id),
-);
-const posts = (await publishedPosts(locale)).filter((post) => dhgtSlugs.has(postSlug(post)));
-const { activities, gallery } = club;
+import { hrefFor, localeFromPath, localeMeta } from '../../i18n';
+
+// 旧书签按原 URL 决定语言，不读取浏览器偏好，也不加载个人站的路由和动画。
+const locale = localeFromPath(Astro.url.pathname);
+const { tag, dir } = localeMeta[locale];
+const target = hrefFor('/dhgt/', locale);
+const label = {
+  zh: '访问 DHGT 汽车运动社新官网',
+  en: 'Visit the new DHGT Motorsport website',
+  fr: 'Visiter le nouveau site de DHGT Motorsport',
+  ko: 'DHGT 모터스포츠 새 공식 사이트 방문',
+  de: 'Zur neuen Website von DHGT Motorsport',
+  ru: 'Перейти на новый сайт DHGT Motorsport',
+  ar: 'زيارة الموقع الجديد لنادي DHGT لرياضة السيارات',
+  ja: 'DHGT モータースポーツの新しい公式サイトへ',
+}[locale];
 ---
 
-<Base
-  title="DHGT — 汽车运动社"
-  titleEn="DHGT — Motorsport club"
-  description={p.description}
-  image="/assets/social/dhgt.png"
-  active="projects"
-  brand="dhgt"
->
-  <div class="dhgt-page">
-    <div class="container">
-      <section class="club-hero">
-        <div class="club-banner" data-brand="dhgt" data-shared-media="dhgt">
-          <!-- Speed bands from the DHGT Cover; the photo sits in the slanted slab. -->
-          <div class="club-speed" data-scroll-sequence data-scroll-key="dhgt-speed" data-scroll-onload>
-            <div class="club-slab">
-              <Picture
-                fallbackFormat="webp"
-                src={banner}
-                alt={t(p.imageAlt, locale)}
-                widths={[480, 720, 960]}
-                sizes="(max-width: 760px) 70vw, 560px"
-                formats={['avif', 'webp']}
-                loading="eager"
-                fetchpriority="high"
-                decoding="async"
-              />
-            </div>
-            {['cyan', 'cyan-bi', 'red', 'cream'].map((color) => (
-              <span
-                class={`club-band club-band--${color}`}
-                aria-hidden="true"
-                data-scroll-step
-                data-scroll-effect="settle"
-              ></span>
-            ))}
-          </div>
-          <div class="club-copy">
-            <img
-              class="club-logo"
-              src="/assets/dhgt/logo-wht.png"
-              alt={t({ zh: 'DHGT 汽车运动社标志', en: 'DHGT Motorsport Club logo' }, locale)}
-              width="600"
-              height="425"
-              decoding="async"
-            />
-            <p class="eyebrow">TUNGWAH · DONGCHENG AND ECO PARK / WE RACE AS ONE.</p>
-            <h1>
-              <Text text={{ zh: '东华 DHGT 汽车运动社', en: 'DHGT Motorsport Club' }} />
-            </h1>
-            <p class="club-lead">
-              <Text
-                text={{
-                  zh: '从生态园，到东城。赛道不同，热爱未变。',
-                  en: 'From Ecology Park to Dongcheng. A new track, the same passion.',
-                }}
-              />
-            </p>
-            <a class="btn" href="#wechat">
-              <Text text={{ zh: '关注社团', en: 'Follow the club' }} /> ↗
-            </a>
-          </div>
-        </div>
-      </section>
-      <nav
-        class="club-jumps"
-        aria-label={t({ zh: '社团页面章节', en: 'Club page sections' }, locale)}
-      >
-        <a href="#about">
-          <Text text={{ zh: '认识 DHGT', en: 'Meet DHGT' }} />
-        </a>
-        <a href="#activities">
-          <Text text={{ zh: '一起做什么', en: 'What we share' }} />
-        </a>
-        <a href="#visuals">
-          <Text text={{ zh: '社团视觉', en: 'Club visuals' }} />
-        </a>
-        <a href="#stories">
-          <Text text={{ zh: '赛事与记录', en: 'Stories' }} />
-        </a>
-        <a href="#wechat">
-          <Text text={{ zh: '关注公众号', en: 'WeChat' }} />
-        </a>
-      </nav>
-      <section id="about" class="section section-bordered split">
-        <div>
-          <p class="eyebrow">A SHARED PASSION</p>
-          <h2 class="mt-md">
-            <Text
-              text={{
-                zh: '赛车精神，\n属于每个热爱它的人。',
-                en: 'The spirit of racing,\nfor everyone who loves it.',
-              }}
-              class="pre-line"
-            />
-          </h2>
-        </div>
-        <div>
-          <p>
-            <Text text={p.description} />
-          </p>
-          <p>
-            <Text
-              text={{
-                zh: '社团于 2025 年在东城成立，接续生态园的汽车运动文化。从车手与赛道，到轮胎、策略和工程，我们把好奇带进每一次交流，让观赛多一份理解，让热爱多一种表达。',
-                en: 'Founded in Dongcheng in 2025, the club carries forward Ecology Park’s motorsport culture. From drivers and circuits to tyres, strategy and engineering, curiosity shapes our conversations and gives us new ways to understand racing and express our passion.',
-              }}
-            />
-          </p>
-        </div>
-      </section>
-      <section id="activities" class="section">
-        <SectionHeading
-          eyebrow={{ zh: 'LEARN / SHARE / EXPLORE', en: 'LEARN / SHARE / EXPLORE' }}
-          title={{ zh: '因为热爱，一起出发。', en: 'A shared passion. A place to start.' }}
-        />
-        <div class="feature-grid">
-          {activities.map((a, i) => (
-            <article class="feature" data-brand="dhgt">
-              <span class="feature-number">0{i + 1} /</span>
-              <h3>
-                <Text text={a.title} />
-              </h3>
-              <p>
-                <Text text={a.body} />
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section id="visuals" class="section section-bordered">
-        <SectionHeading
-          eyebrow={{ zh: 'POSTERS & EDITORIAL COVERS', en: 'POSTERS & EDITORIAL COVERS' }}
-          title={{ zh: '热爱，也有自己的样子。', en: 'Passion has a visual language.' }}
-        />
-        <div class="club-gallery">
-          {gallery.map((item) => (
-            <figure class="club-visual" data-brand="dhgt">
-              <a
-                class="club-artwork"
-                href={'/assets/dhgt/gallery/' + item.image + '.webp'}
-                aria-label={
-                  t({ zh: '查看完整图片：', en: 'View full image: ' }, locale) + t(item.alt, locale)
-                }
-              >
-                <img
-                  src={'/assets/dhgt/gallery/' + item.image + '.webp'}
-                  alt={t(item.alt, locale)}
-                  loading="lazy"
-                  decoding="async"
-                  width={item.width}
-                  height={item.height}
-                />
-              </a>
-              <figcaption>
-                <p class="eyebrow">{item.category.en}</p>
-                <h3>
-                  <Text text={item.title} />
-                </h3>
-                <p>
-                  <Text text={item.body} />
-                </p>
-                {item.href && (
-                  <a class="text-link" href={hrefFor(item.href, locale)}>
-                    <Text text={{ zh: '阅读相关文章', en: 'Read the story' }} /> ↗
-                  </a>
-                )}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <p class="club-gallery-note">
-          <Text
-            text={{ zh: '点击图片查看完整设计。', en: 'Select an image to view the full design.' }}
-          />
-        </p>
-      </section>
-      <section id="stories" class="section">
-        <SectionHeading
-          eyebrow={{ zh: 'RACING & COMMUNITY NOTES', en: 'RACING & COMMUNITY NOTES' }}
-          title={{ zh: '把热爱写下来。', en: 'Stories from the grid.' }}
-          href="/blog/"
-          label={{ zh: '更多文章', en: 'More writing' }}
-        />
-        <PostList posts={posts} />
-      </section>
-      <section id="wechat" class="section">
-        <div class="qr-panel" data-brand="dhgt">
-          <img
-            src="/assets/wechat-qr.webp"
-            alt={t(
-              {
-                zh: '东华汽车运动社微信公众号二维码',
-                en: 'WeChat QR code for DHGT Motorsport Club',
-              },
-              locale,
-            )}
-            loading="lazy"
-            decoding="async"
-            width="1200"
-            height="1164"
-          />
-          <div>
-            <p class="eyebrow">LET’S JOIN THE GRID</p>
-            <h3>
-              <Text text={{ zh: '东华汽车运动社', en: 'DHGT Motorsport Club' }} />
-            </h3>
-            <p>
-              <Text
-                text={{
-                  zh: '微信扫码关注公众号，阅读赛事前瞻、赛后回顾与汽车文化内容，了解社团活动消息。无论是 F1 老车迷，还是刚刚喜欢上汽车的小白，我们都欢迎你。',
-                  en: 'Scan with WeChat for race previews, recaps, car culture and club announcements. Whether you have followed F1 for years or are just discovering cars, you are welcome here.',
-                }}
-              />
-            </p>
-            <a class="text-link mt-md" href={hrefFor('/updates/#dhgt-baseline', locale)}>
-              <Text text={{ zh: '社团动态', en: 'Club updates' }} /> ↗
-            </a>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
-</Base>
+<!doctype html>
+<html lang={tag} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={target} />
+    <title>{label}</title>
+    <script>
+      const destination = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (destination) location.replace(destination.href + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${target}`} /></noscript>
+  </head>
+  <body>
+    <main>
+      <h1><a href={target} target="_blank" rel="noopener noreferrer">{label}</a></h1>
+    </main>
+  </body>
+</html>

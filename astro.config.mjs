@@ -43,7 +43,10 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (url) => !url.includes('/blog-admin') && !url.includes('/404'),
+      filter: (url) =>
+        !url.includes('/blog-admin') &&
+        !url.includes('/404') &&
+        !/^\/(?:[a-z]{2}\/)?dhgt\/?$/.test(new URL(url).pathname),
       i18n: {
         defaultLocale: 'zh',
         locales: {

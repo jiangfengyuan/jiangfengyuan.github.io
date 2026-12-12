@@ -29,37 +29,26 @@
       </p></noscript
     >
     <ul>
-      <li><a href="/blog/20260926-S5g3_V/">20260926-S5g3_V</a></li>
-      <li><a href="/blog/20260827-uzA9yg/">20260827-uzA9yg</a></li>
-      <li><a href="/blog/20260926-ukkgj5/">20260926-ukkgj5</a></li>
-      <li><a href="/blog/20260913-04kgrl/">20260913-04kgrl</a></li>
-      <li><a href="/blog/20260918-noUv45/">20260918-noUv45</a></li>
-      <li><a href="/blog/20260829-vFzG1c/">20260829-vFzG1c</a></li>
-      <li><a href="/blog/20260926-J7XyBw/">20260926-J7XyBw</a></li>
-      <li><a href="/blog/20260930-iGVsbC/">20260930-iGVsbC</a></li>
-      <li><a href="/blog/20261004-b45psV/">20261004-b45psV</a></li>
-      <li><a href="/blog/20261011-SGGPQS/">20261011-SGGPQS</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20260926-S5g3_V/" target="_blank" rel="noopener noreferrer">20260926-S5g3_V</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20260827-uzA9yg/" target="_blank" rel="noopener noreferrer">20260827-uzA9yg</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20260926-ukkgj5/" target="_blank" rel="noopener noreferrer">20260926-ukkgj5</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20260913-04kgrl/" target="_blank" rel="noopener noreferrer">20260913-04kgrl</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20260918-noUv45/" target="_blank" rel="noopener noreferrer">20260918-noUv45</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20260829-vFzG1c/" target="_blank" rel="noopener noreferrer">20260829-vFzG1c</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20260926-J7XyBw/" target="_blank" rel="noopener noreferrer">20260926-J7XyBw</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20260930-iGVsbC/" target="_blank" rel="noopener noreferrer">20260930-iGVsbC</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20261004-b45psV/" target="_blank" rel="noopener noreferrer">20261004-b45psV</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20261011-SGGPQS/" target="_blank" rel="noopener noreferrer">20261011-SGGPQS</a></li>
+      <li><a href="https://dhgtmotorsport.cn/blog/20261017-SGGP26/" target="_blank" rel="noopener noreferrer">20261017-SGGP26</a></li>
     </ul>
   </main>
   <script>
     const params = new URLSearchParams(location.search);
     const id = params.get('p');
-    const known = [
-      '20260926-S5g3_V',
-      '20260827-uzA9yg',
-      '20260926-ukkgj5',
-      '20260913-04kgrl',
-      '20260918-noUv45',
-      '20260829-vFzG1c',
-      '20260926-J7XyBw',
-      '20260930-iGVsbC',
-      '20261004-b45psV',
-      '20261011-SGGPQS',
-    ];
     if (id) {
-      location.replace(
-        known.includes(id) ? '/blog/' + encodeURIComponent(id) + '/' + location.hash : '/404.html',
-      );
+      const link = Array.from(document.querySelectorAll('li a')).find((a) => a.textContent === id);
+      params.delete('p');
+      location.replace(link ? link.href + (params.size ? '?' + params : '') + location.hash : '/404.html');
     } else location.replace('/blog/' + location.search + location.hash);
   </script>
 </html>

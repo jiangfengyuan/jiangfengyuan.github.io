@@ -63,41 +63,29 @@ test('Cloud Republic settles the game frame and deals its three cards once', asy
   await expect.poll(() => readSteps(page, 'republica-cards')).toHaveLength(3);
 });
 
-test('DHGT sends its bands in from the outer edge, mirrored in Arabic and halved on mobile', async ({
+test('DHGT project art and caption enter once, without a cross-origin shared transition', async ({
   page,
 }) => {
   await watchBrandMotion(page);
-  for (const [lang, width, origin] of [
-    ['en', 1200, 'translateX(72px)'],
-    ['ar', 1200, 'translateX(-72px)'],
-    ['en', 390, 'translateX(36px)'],
-    ['ar', 390, 'translateX(-36px)'],
-  ] as const) {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto('/' + lang + '/dhgt/');
-    const bands = () => readSteps(page, 'dhgt-speed');
-    await expect.poll(bands).toHaveLength(4);
-    expect(
-      (await bands()).every((band) => band.effect === 'settle' && band.origin === origin),
-    ).toBe(true);
-    expect(
-      await page.locator('.club-slab img').evaluate((photo) => photo.getAnimations().length),
-    ).toBe(0);
-  }
+  await page.setViewportSize({ width: 1200, height: 740 });
+  await page.goto('/en/projects/');
+  const card = page.locator('[data-scroll-key="project-dhgt"]');
+  await card.scrollIntoViewIfNeeded();
+  await expect.poll(() => readSteps(page, 'project-dhgt')).toHaveLength(2);
+  await expect(card.locator('a')).not.toHaveAttribute('data-shared-link');
+  await page.locator('h1').scrollIntoViewIfNeeded();
+  await card.scrollIntoViewIfNeeded();
+  expect(await readSteps(page, 'project-dhgt')).toHaveLength(2);
 });
 
 test('brand art stays in its final state when reduced motion is enabled', async ({ page }) => {
   await watchBrandMotion(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/ar/dhgt/');
-  await expect(page.locator('.club-band').first()).toBeVisible();
-  expect(await readSteps(page, 'dhgt-speed')).toEqual([]);
-  expect(
-    await page
-      .locator('.club-band')
-      .first()
-      .evaluate((band) => getComputedStyle(band).transform),
-  ).toBe('none');
+  await page.goto('/projects/');
+  const art = page.locator('[data-scroll-key="project-dhgt"] img');
+  await art.scrollIntoViewIfNeeded();
+  await expect(art).toBeVisible();
+  expect(await readSteps(page, 'project-dhgt')).toEqual([]);
   await page.goto('/en/republica/');
   await page.locator('[data-scroll-key="republica-cards"]').scrollIntoViewIfNeeded();
   await expect(page.locator('.feature h3').first()).toBeVisible();

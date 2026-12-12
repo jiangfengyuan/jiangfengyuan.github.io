@@ -3,7 +3,7 @@ import Text from './Text.astro';
 import Icon from './Icon.astro';
 import { Picture } from 'astro:assets';
 import type { projects } from '../data/content';
-import { hrefFor, type Locale } from '../i18n';
+import { linkFor, type Locale } from '../i18n';
 import { t } from '../locales';
 import club from '../data/dhgt.json';
 import republicaCover from '../assets/republica/start-screen.png';
@@ -27,8 +27,8 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
 >
   <a
     class="project-entry"
-    href={hrefFor(p.href, locale)}
-    data-shared-link={p.id}
+    {...linkFor(p.href, locale)}
+    data-shared-link={p.id === 'dhgt' ? undefined : p.id}
     aria-labelledby={'title-' + p.id}
   >
     <div class:list={['project-media', 'folio-image', 'art-' + p.id]} data-scroll-step={inIndex ? '' : undefined}>
