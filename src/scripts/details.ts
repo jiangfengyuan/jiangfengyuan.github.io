@@ -42,7 +42,11 @@ export function initDetails(signal: AbortSignal) {
           if (signal.aborted) return;
           button.removeAttribute('aria-busy');
           render();
-          if (feedback)
+          if (feedback) {
+            // 按钮恰在窗口下沿时，让确认或手动复制提示也进入可见区域。
+            if (feedback.getBoundingClientRect().bottom > innerHeight) {
+              feedback.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+            }
             animate(
               feedback,
               [
@@ -51,6 +55,7 @@ export function initDetails(signal: AbortSignal) {
               ],
               { duration: 180 },
             );
+          }
           if (state === 'success')
             timer = setTimeout(() => {
               state = 'idle';

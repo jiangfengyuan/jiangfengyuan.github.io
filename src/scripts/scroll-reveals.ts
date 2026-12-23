@@ -55,9 +55,14 @@ export function initScrollReveals(signal: AbortSignal) {
     if (seen.has(key)) continue;
     // Text and media already on screen are visible from the first paint.
     // Brand ornamentation can opt in to a first-view entrance.
+    // 已随共享主图进入的标线不再由观察器重复播放。
+    const shared =
+      document.documentElement.dataset.motion === 'project' &&
+      element.closest('[data-shared-media]');
     if (
-      !group?.hasAttribute('data-scroll-onload') &&
-      element.getBoundingClientRect().top < innerHeight
+      shared ||
+      (!group?.hasAttribute('data-scroll-onload') &&
+        element.getBoundingClientRect().top < innerHeight)
     ) {
       seen.add(key);
     } else {

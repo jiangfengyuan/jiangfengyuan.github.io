@@ -2,6 +2,15 @@ import { localized } from './i18n';
 import { animate, animateResults } from './motion';
 import { onPageLoad } from './page-lifecycle';
 
+// 地址中的标签可能来自另一种语言。保留原始参数，在目标页选中对应主题。
+const topics = [
+  ['新闻', 'News'],
+  ['新加坡大奖赛', 'Singapore Grand Prix'],
+  ['赛事', 'Race'],
+  ['赛车', 'Motorsport'],
+  ['F1周报', 'F1 Weekly'],
+];
+
 function init(signal: AbortSignal) {
   const blog = document.querySelector<HTMLElement>('[data-blog-filter]');
   const update = document.querySelector<HTMLElement>('[data-update-filter]');
@@ -29,32 +38,19 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
   indicator.className = 'filter-indicator';
   indicator.setAttribute('aria-hidden', 'true');
   chips?.prepend(indicator);
-  chips?.classList.add('enhanced-chips');
+  let active: HTMLButtonElement | undefined;
   function moveIndicator(effect = false) {
-    const button = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
-    if (!button || !chips) return;
-    // Measure the currently painted mark so a second tap redirects it in flight.
-    const from = effect ? indicator.getBoundingClientRect() : undefined;
+    if (!active || !chips) return;
     indicator.getAnimations().forEach((a) => a.cancel());
-    const inset = Math.min(14, button.offsetWidth * 0.22);
-    const width = button.offsetWidth - 2 * inset;
     Object.assign(indicator.style, {
-      width: width + 'px',
-      left: button.offsetLeft + inset + 'px',
-      top: button.offsetTop + button.offsetHeight - 5 + 'px',
+      width: active.offsetWidth + 'px',
+      height: active.offsetHeight + 'px',
+      left: active.offsetLeft + 'px',
+      top: active.offsetTop + 'px',
     });
-    if (!from?.width || !width) return;
-    const to = indicator.getBoundingClientRect();
-    animate(
-      indicator,
-      [
-        {
-          transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scaleX(${from.width / width})`,
-        },
-        { transform: 'none' },
-      ],
-      { duration: 220 },
-    );
+    // 跨行切换也只在落点轻按，不掠过其他标签。
+    if (effect)
+      animate(indicator, [{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: 180 });
   }
   const observer = new ResizeObserver(() => moveIndicator());
   if (chips) observer.observe(chips);
@@ -98,7 +94,11 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
         );
     }
     previousCount = count;
-    moveIndicator(pointerSelection);
+    const pressed = buttons.find((b) => b.getAttribute('aria-pressed') === 'true');
+    if (pressed !== active) {
+      active = pressed;
+      moveIndicator(pointerSelection);
+    }
     if (pointerSelection) animateResults(rows);
     if (write) {
       const url = new URL(location.href);
@@ -113,9 +113,11 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
   function read() {
     const params = new URLSearchParams(location.search);
     const candidate = params.get(kind === 'blog' ? 'tag' : 'project') || 'all';
-    selected = buttons.some((b) => (b.dataset.filterTag || b.dataset.filterProject) === candidate)
+    const aliases = kind === 'blog' && topics.find((topic) => topic.includes(candidate));
+    const values = buttons.map((b) => b.dataset.filterTag || b.dataset.filterProject || '');
+    selected = values.includes(candidate)
       ? candidate
-      : 'all';
+      : (aliases && aliases.find((value) => values.includes(value))) || 'all';
     if (input) input.value = params.get('q') || '';
     run();
   }
@@ -123,7 +125,9 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
     b.addEventListener(
       'click',
       (event) => {
-        selected = b.dataset.filterTag || b.dataset.filterProject || 'all';
+        const next = b.dataset.filterTag || b.dataset.filterProject || 'all';
+        if (next === selected) return;
+        selected = next;
         run(true, event.detail > 0);
       },
       { signal },

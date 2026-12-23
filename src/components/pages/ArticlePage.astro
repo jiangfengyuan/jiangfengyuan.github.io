@@ -183,20 +183,32 @@ const schema = {
   }
   .reading-header h1 {
     margin-block: clamp(1.5rem, 4vw, 3rem) 1.25rem;
-    font: 400 clamp(2rem, 1.4rem + 3.2vw, 3.75rem)/1.16 var(--font-editorial);
+    font: 400 clamp(2rem, 1.4rem + 3.2vw, 3.75rem)/1.2 var(--font-editorial);
     letter-spacing: -0.03em;
+  }
+  .reading-header h1:lang(zh) {
+    font-size: clamp(1.4375rem, 7.35vw, 3.625rem);
+    letter-spacing: var(--tracking-tight-zh);
+    line-height: 1.32;
+    word-spacing: 0.5em;
   }
   .reading-header .article-summary {
     max-width: 58ch;
     font-size: clamp(1.0625rem, 1rem + 0.45vw, 1.3rem);
-    line-height: 1.66;
+    line-height: var(--leading-normal);
+    text-wrap: pretty;
   }
   .reading-header .post-meta {
     gap: 0.25rem 1.125rem;
     align-items: baseline;
-    font-size: 0.75rem;
+    font-size: var(--text-kicker);
+    line-height: 1.65;
   }
   .reading-author {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block-start: -8px;
     font-family: var(--font);
     font-weight: 650;
     color: var(--ink);
@@ -204,9 +216,24 @@ const schema = {
   .reading-author:hover {
     text-decoration: underline;
   }
+  .article-aside .text-link {
+    min-height: 44px;
+    margin-top: 16px;
+  }
   .reading-text {
     font-size: 1.125rem;
     line-height: 1.85;
+  }
+  .reading-text:lang(zh) {
+    line-height: var(--leading-relaxed);
+  }
+  .article-main > img + .reading-text > :global(p.article-centered:first-child),
+  .reading-text :global(p:has(> img) + p.article-centered) {
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    margin-block: 0.75rem 2rem;
+    text-wrap: balance;
   }
   .reading-text :global(figcaption) {
     text-align: start;

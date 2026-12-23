@@ -47,6 +47,7 @@ reduce.addEventListener('change', () => {
   document.dispatchEvent(new Event('site:motion'));
 });
 export function changeView(kind: 'theme', update: () => void, origin?: HTMLElement) {
+  interruptPage();
   cancel();
   const serial = revision;
   const root = document.documentElement;
@@ -159,9 +160,12 @@ interface PageNavigation {
   returning: boolean;
   returnScroll?: number;
   language: boolean;
+  chapter?: string;
   readingProgress?: number;
   swapped: boolean;
-  images: HTMLElement[];
+  layers: HTMLElement[];
+  cover?: boolean;
+  preview?: string;
   transition?: ViewTransition;
 }
 
@@ -198,10 +202,52 @@ function projectSelector(
 function nameImage(doc: Document, navigation: PageNavigation, detail: boolean) {
   if (!navigation.project) return;
   const selector = projectSelector(navigation.project, detail ? 'shared-media' : 'shared-link');
-  const image = doc.querySelector<HTMLElement>(selector + ' img');
-  if (image) {
-    image.style.viewTransitionName = 'project-visual';
-    navigation.images.push(image);
+  const image = doc.querySelector<HTMLImageElement>(selector + ' img');
+  if (!image || image.hidden || image.dataset.failed) return;
+  if (doc === document) {
+    // 只复用已显示的站内预览。详情图在慢网下可以继续加载，不阻塞切页。
+    if (!image.naturalWidth) return;
+    if (image.currentSrc && new URL(image.currentSrc).origin === location.origin)
+      navigation.preview = image.currentSrc;
+  } else if (navigation.preview && !image.naturalWidth) {
+    image.style.backgroundImage = `url(${JSON.stringify(navigation.preview)})`;
+    // Firefox 在等待原图时也会绘制替代文字，避免它覆盖已显示的预览。
+    image.style.color = 'transparent';
+    const clear = () => {
+      image.style.removeProperty('background-image');
+      image.style.removeProperty('color');
+      image.removeEventListener('load', clear);
+      image.removeEventListener('error', clear);
+    };
+    image.addEventListener('load', clear);
+    image.addEventListener('error', clear);
+  }
+  const name = (el: HTMLElement, value: string) => {
+    el.style.viewTransitionName = value;
+    navigation.layers.push(el);
+  };
+  name(image, 'project-visual');
+  // 手机和底板分别取景。仅在能裁切子组的浏览器里单独移动纸页。
+  const board = image.closest<HTMLElement>('.cover-art, .art-flash, .product-visual');
+  if (board) {
+    name(board, 'project-board');
+    // 两页都在页首时，标题也沿同一路径移动，避免两个「Flash」交叠。
+    if (
+      pathForLocale(navigation.project.listing, 'zh') === '/' &&
+      scrollY === 0 &&
+      !navigation.returnScroll
+    ) {
+      const title = doc.querySelector<HTMLElement>('.cover-copy h1, .product-copy h1');
+      if (title) name(title, 'project-title');
+    }
+    if (board.classList.contains('cover-art')) {
+      navigation.cover = true;
+      if (CSS.supports('view-transition-group: contain')) {
+        board.querySelectorAll<HTMLElement>('.cover-leaf').forEach((leaf) => {
+          name(leaf, leaf.classList.contains('cover-leaf-front') ? 'sheet-front' : 'sheet-back');
+        });
+      }
+    }
   }
   return image;
 }
@@ -212,12 +258,13 @@ function clearPageVisual(navigation: PageNavigation, skip = false) {
     navigation.transition.ready.catch(() => {});
     navigation.transition.skipTransition();
   }
-  navigation.images.forEach((image) => image.style.removeProperty('view-transition-name'));
-  navigation.images.length = 0;
+  navigation.layers.forEach((layer) => layer.style.removeProperty('view-transition-name'));
+  navigation.layers.length = 0;
   navigation.transition = undefined;
   if (pageNavigation === navigation && document.documentElement.dataset.motion !== 'theme') {
     delete document.documentElement.dataset.motion;
     delete document.documentElement.dataset.direction;
+    delete document.documentElement.dataset.paper;
   }
 }
 
@@ -263,6 +310,17 @@ document.addEventListener('astro:before-preparation', (e) => {
     const target = entryOrigin();
     if (target?.listing === from && target.detail === to) project = target;
   }
+  // 读者仍停在刚点过的章节时，优先对齐译文标题。已继续阅读时沿用进度。
+  let chapter: string | undefined;
+  if (language && !traversing && event.from.hash) {
+    const target = document.querySelector<HTMLElement>('.article-content :target');
+    if (target) {
+      const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
+      const distance =
+        target.getBoundingClientRect().top - parseFloat(getComputedStyle(target).scrollMarginTop);
+      if (Math.abs(Math.min(distance, remaining)) < 2) chapter = target.id;
+    }
+  }
   const navigation: PageNavigation = {
     signal: event.signal,
     project,
@@ -271,8 +329,9 @@ document.addEventListener('astro:before-preparation', (e) => {
       returning && typeof history.state?.scrollY === 'number' ? history.state.scrollY : undefined,
     recordOrigin,
     language,
+    chapter,
     swapped: false,
-    images: [],
+    layers: [],
     readingProgress:
       language && !traversing
         ? scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
@@ -310,10 +369,13 @@ document.addEventListener('astro:before-swap', (e) => {
   root.dataset.direction = event.direction;
   if (navigation.language) root.dataset.motion = 'language';
   else if (
-    navigation.images.length &&
+    navigation.layers.length &&
     nameImage(event.newDocument, navigation, !navigation.returning)
   ) {
     root.dataset.motion = 'project';
+    if (navigation.cover) root.dataset.paper = navigation.returning ? 'in' : 'out';
+    else if (navigation.project?.key === 'flash')
+      root.dataset.paper = navigation.returning ? 'crop' : 'expand';
   }
   navigation.transition = event.viewTransition;
   event.viewTransition.finished.then(
@@ -322,7 +384,12 @@ document.addEventListener('astro:before-swap', (e) => {
   );
 });
 
-function restoreReadingProgress(ratio: number) {
+function restoreReadingProgress(ratio: number, chapter?: string) {
+  const heading = chapter && document.getElementById(chapter);
+  if (heading) {
+    heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+    return;
+  }
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
   window.scrollTo({ top: ratio * maxScroll, left: 0, behavior: 'instant' });
 }
@@ -337,7 +404,7 @@ document.addEventListener('astro:after-swap', () => {
   const ratio = navigation.readingProgress;
   if (ratio !== undefined)
     queueMicrotask(() => {
-      if (!navigation.signal.aborted) restoreReadingProgress(ratio);
+      if (!navigation.signal.aborted) restoreReadingProgress(ratio, navigation.chapter);
     });
 });
 document.addEventListener('astro:page-load', () => {
@@ -347,7 +414,7 @@ document.addEventListener('astro:page-load', () => {
   queueMicrotask(() => {
     if (navigation.signal.aborted || pageNavigation !== navigation) return;
     if (navigation.readingProgress !== undefined) {
-      restoreReadingProgress(navigation.readingProgress);
+      restoreReadingProgress(navigation.readingProgress, navigation.chapter);
       document.documentElement.style.removeProperty('scroll-behavior');
     }
     if (navigation.returning && navigation.project) {

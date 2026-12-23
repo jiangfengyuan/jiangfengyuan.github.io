@@ -2,7 +2,7 @@ import { language, localized } from './i18n';
 import { panel } from './motion';
 
 export function initImageFeedback(signal: AbortSignal) {
-  // Give failed remote article images an explicit, readable fallback.
+  // 作品图沿用画框尺寸，提示独立于旋转的设备与裁切区域。
   document.querySelectorAll<HTMLImageElement>('img[src]').forEach((img) => {
     const fail = () => {
       if (img.dataset.failed) return;
@@ -12,18 +12,13 @@ export function initImageFeedback(signal: AbortSignal) {
       note.textContent =
         localized('图片暂时无法加载', 'Image unavailable') +
         (img.alt ? (language() === 'zh' ? '：' : ': ') + img.alt : '');
-      img.insertAdjacentElement('afterend', note);
+      const frame = img.closest('.cover-art, .folio-image, .product-visual, .game-screen');
       img.hidden = true;
+      if (frame) frame.append(note);
+      else (img.closest('picture') ?? img).insertAdjacentElement('afterend', note);
       panel(note, true);
     };
     img.addEventListener('error', fail, { signal });
-    img.addEventListener(
-      'load',
-      () => {
-        if (img.loading === 'lazy' && img.closest('.project-media')) panel(img, true);
-      },
-      { signal },
-    );
     if (img.complete && img.naturalWidth === 0) fail();
   });
 }

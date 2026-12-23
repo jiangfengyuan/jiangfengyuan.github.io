@@ -29,26 +29,7 @@ import { projects } from '../../data/content';
 </Base>
 
 <style>
-  .index-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 2rem;
-    padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(2rem, 4vw, 4rem);
-  }
-  .index-header h1 {
-    font: 500 clamp(3rem, 6vw, 5.8rem)/1.12 var(--font-editorial);
-    letter-spacing: -0.04em;
-    overflow-wrap: anywhere;
-  }
-  .index-header p {
-    max-width: 39ch;
-    color: var(--muted);
-    font-size: 1.0625rem;
-    line-height: 1.65;
-  }
   .index-entries {
-    border-block-start: 1px solid var(--line);
     padding-bottom: var(--section-space);
   }
   .index-entries > :global(.folio-card) {
@@ -57,11 +38,5 @@ import { projects } from '../../data/content';
   .index-entries > :global(.folio-card:not(:last-child)) {
     border-bottom: 1px solid var(--line);
     padding-bottom: clamp(1.5rem, 3vw, 3rem);
-  }
-  @media (max-width: 650px) {
-    .index-header {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
-    }
   }
 </style>

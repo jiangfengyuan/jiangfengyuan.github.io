@@ -101,17 +101,13 @@ const locale = (Astro.currentLocale ?? 'zh') as Locale;
     align-items: end;
     flex-wrap: wrap;
     gap: 1rem;
-    padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 5vw, 4rem);
+    padding-block: var(--heading-space);
     border-bottom: 1px solid var(--ink);
   }
   .profile-role {
     margin-bottom: 0.6rem;
     font: 500 0.875rem/1.5 var(--mono);
     color: var(--muted);
-  }
-  .profile-heading h1 {
-    font: 400 clamp(3.5rem, 7vw + 0.5rem, 6rem)/1 var(--font-editorial);
-    overflow-wrap: anywhere;
   }
   .profile-elsewhere {
     display: flex;
@@ -124,19 +120,26 @@ const locale = (Astro.currentLocale ?? 'zh') as Locale;
   }
   .profile-story {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-    gap: clamp(1.5rem, 6vw, 6rem);
-    padding-block: clamp(2.5rem, 6vw, 5.5rem);
+    grid-template-columns: var(--side-column) minmax(0, 1fr);
+    gap: var(--column-gap);
+    padding-block: clamp(2rem, 5vw, 4rem);
   }
   .profile-story h2 {
     font: 400 clamp(1.625rem, 3vw, 2.75rem)/1.22 var(--font-editorial);
   }
   .profile-copy {
-    max-width: 65ch;
+    max-width: 64ch;
     font-size: 1.0625rem;
+    line-height: var(--leading-relaxed);
+    overflow-wrap: anywhere;
   }
   .profile-copy > p:first-child {
     font: 400 clamp(1.375rem, 1.1rem + 1vw, 1.875rem)/1.55 var(--font-editorial);
+    text-wrap: balance;
+  }
+  .profile-copy > p:first-child:lang(zh) {
+    font-size: clamp(1.25rem, 5.35vw, 1.625rem);
+    word-break: keep-all;
   }
   .profile-copy > p + p {
     margin-top: 1rem;
@@ -201,6 +204,8 @@ const locale = (Astro.currentLocale ?? 'zh') as Locale;
   }
   .profile-email:hover {
     text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
   }
   @media (max-width: 42rem) {
     .profile-story,
@@ -210,5 +215,8 @@ const locale = (Astro.currentLocale ?? 'zh') as Locale;
     .profile-club img {
       display: none;
     }
+  }
+  :global(:root[data-segmented][data-compact-nav='true']) .profile-story {
+    grid-template-columns: minmax(0, 1fr);
   }
 </style>

@@ -19,8 +19,9 @@
   max-width: 100%;
 }
 .copy-email-button {
-  font-size: 12px;
-  padding: 10px 14px;
+  font-size: 0.875rem;
+  padding: 0.625rem 1rem;
+  min-height: 44px;
   gap: 8px;
 }
 .copy-email-button[hidden] {
@@ -51,17 +52,35 @@
 }
 [data-copy-state='success'] {
   border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
+}
+.copy-email-button[aria-busy='true'] {
+  cursor: progress;
+}
+[data-copy-state='error'] {
+  border-color: var(--accent);
 }
 .copy-feedback {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-kicker);
   color: var(--ink);
   line-height: 1.5;
-  max-width: 28ch;
+  max-width: min(32ch, calc(100vw - 2 * var(--gutter)));
   overflow-wrap: anywhere;
+  scroll-margin-block-end: 1rem;
 }
-.copy-feedback:not(:empty) {
-  margin-top: 6px;
+.copy-email-button[data-copy-state='success'] + .copy-feedback {
+  position: absolute;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-start: 0;
+  width: max-content;
+}
+.footer-contact [data-copy-state='success'] + .copy-feedback {
+  inset-inline: auto 0;
+}
+.copy-email-button[data-copy-state='error'] + .copy-feedback {
+  margin-top: 0.5rem;
 }
 .back-top {
   display: inline-flex;
@@ -159,16 +178,13 @@
   transform: translateX(-50%) scale(0);
   transition: transform var(--motion-state) var(--ease);
 }
-.lang-toggle[data-current-lang]::after {
+.lang-toggle:is(:active, :focus-visible)::after {
   transform: translateX(-50%) scale(1);
 }
 .post-row-index {
   transition:
     color 180ms,
     transform 180ms var(--ease);
-}
-.post-row:focus-within .post-row-arrow {
-  transform: translate3d(2px, -2px, 0);
 }
 .post-row:focus-within .post-row-index {
   color: var(--accent);
@@ -212,11 +228,15 @@
   .contact-actions {
     align-items: flex-start;
   }
+  .footer-contact [data-copy-state='success'] + .copy-feedback {
+    inset-inline: 0 auto;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .wordmark-dot,
   .back-top > span:last-child,
   .post-row-index,
+  .post-row-arrow,
   .theme-icon {
     transition: none;
     transform: none !important;

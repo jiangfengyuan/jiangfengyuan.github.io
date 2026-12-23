@@ -1,14 +1,48 @@
 @import './product-features.css';
 
-.game-cover {
-  border-radius: var(--radius-lg);
-  padding: 40px;
+/* 游戏的原始画面是 4:3。首屏让标题与完整画面并列，窄屏仍按文档顺序阅读。 */
+.container:has(> .game-cover) {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  column-gap: var(--column-gap);
+  padding-block-start: clamp(2.5rem, 5vw, 4rem);
+}
+.container:has(> .game-cover) > :is(.metrics, .section) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.page-hero:has(+ .game-cover) {
+  min-width: 0;
+  padding-block: 0;
+}
+.page-hero:has(+ .game-cover) h1 {
+  font-size: var(--text-cover);
+  line-height: 1.06;
+  letter-spacing: var(--tracking-tight);
+}
+.page-hero:has(+ .game-cover) .lead {
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: var(--leading-normal);
+  color: var(--ink);
+}
+.game-cover.glass-strong {
+  min-width: 0;
+  border-radius: var(--radius-xl);
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem) 1.25rem;
   background-color: var(--sage);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
   border: 1px solid var(--line);
+  box-shadow: var(--glass-inner);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .game-screen {
   position: relative;
-  max-width: 1000px;
   margin-inline: auto;
 }
 .game-screen-rim {
@@ -21,58 +55,71 @@
 }
 .game-screen picture {
   display: block;
+  aspect-ratio: 4 / 3;
 }
 .game-cover img {
   width: 100%;
-  max-width: 1000px;
-  margin: auto;
+  aspect-ratio: auto 4 / 3;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow);
 }
 .game-cover figcaption {
   text-align: center;
-  font-size: 11px;
-  margin-top: 18px;
-  color: var(--muted);
+  font-size: var(--text-kicker);
+  line-height: 1.5;
+  margin-top: 1.25rem;
+  text-wrap: balance;
+  color: var(--ink);
 }
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-block: 1px solid var(--line);
-  margin-top: 36px;
-  padding: 24px 0;
+  margin-top: clamp(2rem, 5vw, 4rem);
+  gap: var(--column-gap);
+  padding: 2rem 0;
 }
 .metric strong {
   display: block;
-  font-family: var(--mono);
-  font-size: 32px;
-  line-height: 1.5;
-  font-weight: 400;
+  font: 500 clamp(2rem, 3.5vw, 3rem) / 1.2 var(--font-editorial);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .metric span {
-  font-size: 12px;
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--muted);
-}
-@media (max-width: 600px) {
-  .metrics {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-  }
-  .metric strong {
-    font-size: 28px;
-  }
+  margin-top: 0.5rem;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 760px) {
-  .game-cover {
-    padding: 20px;
+  .container:has(> .game-cover) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page-hero:has(+ .game-cover) h1 {
+    font-size: clamp(2.25rem, 11.5vw, 4rem);
+  }
+  .page-hero:has(+ .game-cover) .lead {
+    margin-top: 1rem;
+  }
+  .page-hero:has(+ .game-cover) .actions {
+    margin-top: 1.25rem;
+  }
+  .game-cover.glass-strong {
+    padding: 1.25rem 1.25rem 1rem;
+    margin-top: 1.5rem;
   }
   .game-screen-rim {
     --step-from: scale(1.0125);
   }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 1.5rem;
+  }
 }
-
-/* Static showcase panels use a prepainted tint; only small floating controls blur. */
-.game-cover.glass-strong {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+:root[data-segmented][data-compact-nav='true'] .container:has(> .game-cover) {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-segmented][data-compact-nav='true'] .metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }

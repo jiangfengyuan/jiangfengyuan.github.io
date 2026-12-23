@@ -5,35 +5,38 @@
   gap: 20px;
   margin-bottom: 32px;
 }
-.search-field,
-.filter-chips {
-  display: flex;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: var(--glass-inner), var(--glass-depth);
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .search-field,
-  .filter-chips {
-    background: var(--glass-light);
-  }
-}
 .search-field {
+  display: flex;
+  border: 1px solid var(--control-border);
+  background: var(--glass-light);
+  box-shadow: var(--glass-inner);
   flex: 1;
   align-items: center;
   gap: 10px;
   min-width: min(220px, 100%);
   min-height: 48px;
-  padding: 10px 16px;
-  border-radius: var(--radius-md);
+  padding: 0 16px;
+  cursor: text;
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--motion-state),
+    border-color var(--motion-state);
 }
 .search-field input {
   width: 100%;
   min-width: 0;
+  min-height: 44px;
   background: transparent;
   border: 0;
   outline: none;
-  font-size: 14px;
+  font-size: 1rem;
+}
+.search-field:focus-within {
+  color: var(--accent);
+  background: var(--surface);
+}
+.search-field:focus-within input {
+  color: var(--ink);
 }
 .search-field:focus-within,
 .filter-chips button:focus-visible {
@@ -42,60 +45,58 @@
 }
 .filter-chips {
   position: relative;
+  isolation: isolate;
+  display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 0.5rem;
   max-width: 100%;
-  padding: 6px;
-  border-radius: var(--radius-lg);
 }
 .filter-chips button {
   position: relative;
   z-index: 1;
-  isolation: isolate;
+  min-width: 44px;
   min-height: 44px;
-  padding: 7px 13px;
+  padding: 0.5rem 0.875rem;
   border: 1px solid var(--control-border);
-  border-radius: var(--radius-md);
-  background: transparent;
-  font-size: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-light);
+  box-shadow: var(--glass-inner);
+  font-size: var(--text-kicker);
+  line-height: 1.4;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition:
-    background-color var(--motion-state),
-    color var(--motion-state),
-    border-color var(--motion-state),
     box-shadow var(--motion-state),
     transform var(--motion-press);
 }
-.filter-chips button:hover {
-  background: var(--control-bg-hover);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .filter-chips button:not([aria-pressed='true']):hover {
+    background: var(--control-bg-hover);
+    border-color: var(--muted);
+  }
 }
 .filter-chips button[aria-pressed='true'] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
+  box-shadow: none;
 }
-.filter-chips button:active {
-  transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  .filter-chips button:active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
 }
-/* Enhanced controls use a single indicator that moves behind the active label. */
+/* 选中态由一整块墨色衬底标记，文字随点按即时反白。 */
 .filter-indicator {
   position: absolute;
-  height: 2px;
-  background: var(--accent);
-  border-radius: 2px;
-  transform-origin: left center;
+  background: var(--ink);
+  border-radius: var(--radius-pill);
   pointer-events: none;
-  z-index: 2;
 }
-.enhanced-chips button:hover {
-  background: color-mix(in srgb, var(--soft) 70%, transparent);
-  transform: none;
-}
-.enhanced-chips button[aria-pressed='true'],
-.enhanced-chips button[aria-pressed='true']:hover {
-  border-color: var(--control-border);
-  background: var(--soft);
-  color: var(--ink);
+.filter-chips:has(> .filter-indicator) button[aria-pressed='true'] {
+  border-color: transparent;
+  background: transparent;
 }
 .filter-count {
   margin-bottom: 16px;
@@ -118,13 +119,12 @@
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .search-field,
-  .filter-chips {
+  .filter-chips button {
     background: var(--surface);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .filter-chips button:hover,
-  .filter-chips button:active {
-    transform: none;
+@media (forced-colors: active) {
+  .filter-chips button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
   }
 }

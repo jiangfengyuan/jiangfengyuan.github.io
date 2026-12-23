@@ -1,7 +1,4 @@
 /* Spatial surfaces and viewport-aware layout. */
-:root {
-  --ambient: color-mix(in srgb, var(--sage) 75%, transparent);
-}
 .glass {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -30,6 +27,7 @@
   isolation: isolate;
 }
 .btn,
+.cover-primary,
 .icon-button,
 .text-link,
 .site-nav a {
@@ -38,33 +36,16 @@
     color var(--motion-state),
     border-color var(--motion-state),
     box-shadow var(--motion-state),
-    transform var(--motion-press);
+    transform var(--motion-press) var(--ease);
 }
-.btn:active,
-.icon-button:active {
-  transform: scale(0.97);
-}
-.page-hero {
-  isolation: isolate;
-  position: relative;
-}
-.page-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 82% 35%, var(--ambient), transparent 60%),
-    radial-gradient(
-      ellipse at 15% 60%,
-      color-mix(in srgb, var(--rose) 65%, transparent),
-      transparent 65%
-    );
-  border-radius: var(--radius-xl);
-}
-.page-hero h1 {
-  overflow-wrap: anywhere;
+@media (prefers-reduced-motion: no-preference) {
+  :is(.btn, .cover-primary, .icon-button):active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
+  .cover-art:active {
+    scale: 0.99;
+  }
 }
 [data-tilt] {
   transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
@@ -186,6 +167,10 @@
 ::view-transition-new(site-navigation) {
   animation: none;
 }
+/* 玻璃栏不叠印旧的阴影和栏目选中线。 */
+::view-transition-old(site-navigation) {
+  opacity: 0;
+}
 ::view-transition-old(page-content) {
   animation: page-out 200ms ease both;
 }
@@ -221,46 +206,215 @@
     transform: none;
   }
 }
-/* Keep the navigation stationary while the selected project travels between
-   its two real image boxes. DHGT’s poster and track photograph crossfade
-   inside the morphing box; plus-lighter keeps the midpoint from dimming. */
+/* 底板跟随主图就位，导航保持在最上层。手机外框、阴影已在截图中。 */
+:root[data-motion='project']::view-transition-group(site-navigation) {
+  z-index: 4;
+}
+:root[data-motion='project']::view-transition-group(project-board),
+:root[data-motion='project']::view-transition-group(project-title),
 :root[data-motion='project']::view-transition-group(project-visual) {
-  animation-duration: 480ms;
+  animation-duration: var(--motion-project);
+  animation-timing-function: cubic-bezier(0.18, 0.82, 0.22, 1);
+  z-index: 2;
+}
+:root[data-motion='project']::view-transition-new(page-content) {
+  animation-name: project-copy-in;
   animation-timing-function: var(--ease);
+}
+:root[data-motion='project']::view-transition-old(page-content) {
+  animation-duration: var(--motion-press);
+}
+@keyframes project-copy-in {
+  from,
+  26% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+:root[data-motion='project']::view-transition-group(project-visual) {
+  z-index: 3;
+}
+:root[data-motion='project']::view-transition-image-pair(project-board) {
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--radius-xl);
 }
 :root[data-motion='project']::view-transition-image-pair(project-visual) {
   isolation: isolate;
-  overflow: clip;
 }
+:root[data-motion='project']::view-transition-old(project-board),
+:root[data-motion='project']::view-transition-new(project-board),
+:root[data-motion='project']::view-transition-old(project-title),
+:root[data-motion='project']::view-transition-new(project-title),
 :root[data-motion='project']::view-transition-old(project-visual),
 :root[data-motion='project']::view-transition-new(project-visual) {
-  width: 100%;
-  height: 100%;
   mix-blend-mode: plus-lighter;
 }
-:root[data-motion='project']::view-transition-old(project-visual) {
-  animation: project-out 480ms ease-in-out both;
+:root[data-motion='project']::view-transition-old(project-board),
+:root[data-motion='project']::view-transition-new(project-board) {
+  width: 100%;
+  height: 100%;
 }
+:root[data-motion='project']::view-transition-old(project-board),
+:root[data-motion='project']::view-transition-old(project-title),
+:root[data-motion='project']::view-transition-old(project-visual) {
+  animation: project-out var(--motion-project) ease-in-out both;
+}
+:root[data-motion='project']::view-transition-new(project-board),
+:root[data-motion='project']::view-transition-new(project-title),
 :root[data-motion='project']::view-transition-new(project-visual) {
-  animation: project-in 480ms ease-in-out both;
+  animation: project-in var(--motion-project) ease-in-out both;
+}
+/* 两栏宽度不同，标题维持原有字宽。 */
+::view-transition-old(project-title),
+::view-transition-new(project-title) {
+  width: auto;
+  height: 100%;
+}
+/* 游戏目录只露出画面中央。沿途仅展示完整的那一帧，由取景框展开或收拢。 */
+:root[data-motion='project']:not([data-paper])::view-transition-image-pair(project-visual) {
+  overflow: clip;
+  border-radius: var(--radius-sm);
+}
+:root[data-motion='project']:not([data-paper])::view-transition-old(project-visual),
+:root[data-motion='project']:not([data-paper])::view-transition-new(project-visual) {
+  height: 100%;
+  object-fit: cover;
+  --frame-opacity: 0;
+}
+:root[data-motion='project'][data-direction='forward']:not([data-paper])::view-transition-new(
+    project-visual
+  ),
+:root[data-motion='project'][data-direction='back']:not([data-paper])::view-transition-old(
+    project-visual
+  ) {
+  --frame-opacity: 1;
 }
 @keyframes project-out {
+  from,
   12% {
-    opacity: 1;
+    opacity: var(--frame-opacity, 1);
   }
   88%,
   to {
-    opacity: 0;
+    opacity: var(--frame-opacity, 0);
   }
 }
 @keyframes project-in {
   from,
   12% {
-    opacity: 0;
+    opacity: var(--frame-opacity, 0);
   }
   88%,
   to {
+    opacity: var(--frame-opacity, 1);
+  }
+}
+/* 不支持分组裁切时，整叠纸在底板内退开。 */
+:root[data-paper='out']::view-transition-old(project-board),
+:root[data-paper='in']::view-transition-new(project-board) {
+  animation: paper-stack var(--motion-paper) ease-in-out both;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+:root[data-paper='in']::view-transition-new(project-board) {
+  animation-direction: reverse;
+}
+:root[data-paper='out']::view-transition-new(project-board),
+:root[data-paper='in']::view-transition-old(project-board) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@keyframes paper-stack {
+  from {
     opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(28%) rotate(6deg);
+  }
+}
+/* 旧版视图过渡会忽略图像父级的裁切。沿目录中旋转了 8° 的手机底边展开。 */
+@supports not (view-transition-group: contain) {
+  :root[data-paper='expand']::view-transition-image-pair(project-visual),
+  :root[data-paper='crop']::view-transition-image-pair(project-visual) {
+    animation: reveal-phone var(--motion-project) var(--ease) both;
+  }
+  :root[data-paper='crop']::view-transition-image-pair(project-visual) {
+    animation-direction: reverse;
+    animation-timing-function: ease-in;
+  }
+  @keyframes reveal-phone {
+    from {
+      clip-path: polygon(-100% -100%, 200% -100%, 200% 57%, -100% 76%);
+    }
+    85% {
+      clip-path: polygon(-100% -100%, 200% -100%, 200% 98%, -100% 111%);
+    }
+    to {
+      clip-path: polygon(-100% -100%, 200% -100%, 200% 122%, -100% 135%);
+    }
+  }
+}
+@supports (view-transition-group: contain) {
+  :is(.cover-art, .art-flash, .product-visual) {
+    view-transition-group: contain;
+  }
+  ::view-transition-group-children(project-board) {
+    overflow: clip;
+    border-radius: var(--radius-xl);
+  }
+  :root[data-paper='out']::view-transition-old(project-board),
+  :root[data-paper='in']::view-transition-new(project-board) {
+    animation-name: paper-fade;
+  }
+  ::view-transition-old(sheet-front),
+  ::view-transition-new(sheet-front),
+  ::view-transition-old(sheet-back),
+  ::view-transition-new(sheet-back) {
+    transform-origin: 48% 65%;
+    animation:
+      paper-back var(--motion-paper) ease-in-out both,
+      paper-fade var(--motion-paper) ease-in-out both;
+  }
+  ::view-transition-old(sheet-front),
+  ::view-transition-new(sheet-front) {
+    animation-name: paper-front, paper-fade;
+  }
+  ::view-transition-new(sheet-back),
+  ::view-transition-new(sheet-front) {
+    animation-direction: reverse;
+  }
+  @keyframes paper-fade {
+    from,
+    28% {
+      opacity: 1;
+    }
+    98%,
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes paper-back {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateY(32%) rotate(-12deg);
+    }
+  }
+  @keyframes paper-front {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateY(48%) rotate(18deg);
+    }
   }
 }
 :root[data-motion='theme']::view-transition-old(root),
@@ -274,14 +428,8 @@
 :root[data-motion='theme']::view-transition-new(root) {
   z-index: 2;
 }
-:root[data-motion='language']:root {
+:root[data-motion='language'] {
   --route-duration: 400ms;
-}
-:root[data-direction='back'] {
-  --route-duration: 300ms;
-}
-::view-transition-group(*) {
-  animation-duration: var(--route-duration);
 }
 :root[data-motion='language']::view-transition-old(page-content) {
   animation-name: language-out;
@@ -318,7 +466,6 @@
     -webkit-backdrop-filter: none !important;
     border-color: var(--line);
   }
-  .page-hero::before,
   [data-tilt]::after {
     display: none;
   }
@@ -369,33 +516,45 @@
   [data-tilt]:hover {
     transition: box-shadow 180ms;
   }
-  .btn svg,
-  .text-link svg {
-    transition: transform 180ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.btn, .cover-primary):hover:not(:active) {
+    transform: translateY(-1px);
   }
-  .btn:hover svg,
-  .text-link:hover svg {
-    transform: translate3d(2px, -2px, 0);
+  :is(.btn, .text-link, .cover-primary, .folio-link) svg {
+    transition: transform var(--motion-state) var(--ease);
+  }
+  :is(.cover-primary, .folio-link, .btn[href^='/']):hover svg {
+    transform: translateX(3px);
+  }
+  :is(.btn, .text-link)[href^='http']:hover svg {
+    transform: translate(2px, -2px);
   }
 }
-.text-link {
+.text-link,
+.folio-link {
   position: relative;
 }
-.text-link::after {
+.text-link::after,
+.folio-link::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2px;
+  bottom: max(0px, 50% - 0.95em);
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 180ms var(--ease);
 }
-.text-link:hover::after,
-.text-link:focus-visible::after {
+:is(.text-link, .folio-link):is(:focus-visible, :active)::after {
   transform: scaleX(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.text-link, .folio-link):hover::after {
+    transform: scaleX(1);
+  }
 }
 @media (horizontal-viewport-segments: 2) {
   :root:not([data-segmented]) .container,

@@ -64,14 +64,18 @@ function abortable<T>(run: Run, promise: Promise<T>) {
   });
 }
 
-function wait(run: Run, duration: number) {
+async function wait(run: Run, duration: number) {
   let id = 0;
-  return abortable(
-    run,
-    new Promise<void>((resolve) => {
-      id = window.setTimeout(resolve, duration);
-    }),
-  ).finally(() => clearTimeout(id));
+  try {
+    await abortable(
+      run,
+      new Promise<void>((resolve) => {
+        id = window.setTimeout(resolve, duration);
+      }),
+    );
+  } finally {
+    clearTimeout(id);
+  }
 }
 
 const cssValue = (name: string) =>
@@ -177,20 +181,8 @@ async function enter(run: Run) {
         easing: 'ease-out',
       });
 
-    // Content entrance waits for fonts and the decoded image, never for less than the skeleton fade.
-    const decoded = image
-      ? image.decode().then(
-          () => true,
-          () => false,
-        )
-      : Promise.resolve(false);
-    const [, hasImage] = await Promise.all([
-      wait(run, T.skeleton * 0.5),
-      abortable(
-        run,
-        Promise.all([document.fonts.ready, decoded]).then(([, ok]) => ok),
-      ),
-    ]);
+    // 文字只和骨架交叠半程。封面保留原位，字体或图片解码都不阻塞阅读。
+    await wait(run, T.skeleton / 2);
 
     // The split title only exists for the pre-entrance state; all characters fade back together.
     h1.querySelectorAll<HTMLElement>('.article-char').forEach((char) =>
@@ -212,7 +204,7 @@ async function enter(run: Run) {
       ),
     ];
     let metaStart = T.headline * 0.45;
-    if (image && hasImage && !image.hidden) {
+    if (image && !image.hidden) {
       // The image keeps its final box; only clip-path and transform change, so nothing reflows.
       entering.push(
         play(
@@ -229,8 +221,6 @@ async function enter(run: Run) {
         ),
       );
       metaStart = T.heroDelay + T.metaDelay;
-    } else if (image) {
-      rest.push(image);
     }
     if (header)
       entering.push(
@@ -254,12 +244,19 @@ async function enter(run: Run) {
         ),
       ),
     );
-    await abortable(run, Promise.all(entering.map((a) => a.finished)));
+    // 过渡被页面冻结或浏览器打断时也要移除临时图层。
+    const deadline = metaStart + T.meta + (rest.length - 1) * T.metaStagger + LANDING_MARGIN;
+    await Promise.race([
+      abortable(run, Promise.all(entering.map((a) => a.finished))),
+      wait(run, deadline),
+    ]);
     // The base styles are the final state, so dropping the animations does not jump.
     if (active?.run === run) clear();
   } catch (error) {
     // An abort comes from clear(), which has already reset the page.
-    if (!run.controller.signal.aborted) throw error;
+    if (run.controller.signal.aborted) return;
+    if (active?.run === run) clear();
+    if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
   }
 }
 

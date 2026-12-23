@@ -35,6 +35,8 @@ function init(signal: AbortSignal) {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
   let pending = 0;
   let dirty = true;
+  let offset = 0;
+  let maxScroll = 0;
   let top = 0,
     height = 1,
     positions: number[] = [],
@@ -42,25 +44,45 @@ function init(signal: AbortSignal) {
   function update() {
     pending = 0;
     if (dirty && article) {
+      // 图片在标题上方补齐时，只校正仍然对齐的锚点，不打断继续滚动的读者。
+      const target = location.hash ? links.findIndex((link) => link.hash === location.hash) : -1;
+      const aligned =
+        target >= 0 &&
+        maxScroll > 0 &&
+        Math.abs(scrollY - Math.min(positions[target] - offset, maxScroll)) < 2;
+      // 目录高亮和章节定位使用同一段留白，只在布局变化时测量。
+      offset =
+        parseFloat(
+          getComputedStyle(headings[0] ?? article.closest('main') ?? article).scrollMarginTop,
+        ) || 0;
       const box = article.getBoundingClientRect();
       top = box.top + scrollY;
       height = box.height;
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
       positions = headings.map((h) => h.getBoundingClientRect().top + scrollY);
       dirty = false;
+      if (aligned && Math.abs(scrollY - Math.min(positions[target] - offset, maxScroll)) >= 2)
+        headings[target].scrollIntoView({ block: 'start', behavior: 'instant' });
     }
     const ratio = Math.min(
       1,
-      Math.max(0, (scrollY + 120 - top) / Math.max(1, height - innerHeight + 120)),
+      Math.max(0, (scrollY + offset - top) / Math.max(1, height - innerHeight + offset)),
     );
     if (progress) progress.style.transform = `scaleX(${ratio})`;
     let lo = 0,
       hi = positions.length;
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
-      if (positions[mid] <= scrollY + 155) lo = mid + 1;
+      if (positions[mid] <= scrollY + offset + 1) lo = mid + 1;
       else hi = mid;
     }
-    const index = headings.length ? Math.max(0, lo - 1) : -1;
+    let index = headings.length ? Math.max(0, lo - 1) : -1;
+    // 正文读完后页脚仍可能在屏外。只有文档确实到底，才处理无法滚到顶端的短章节。
+    if (headings.length && ratio === 1 && scrollY >= maxScroll - 1) {
+      const target = links.findIndex((link) => link.hash === location.hash);
+      index =
+        target >= 0 && positions[target] >= scrollY + offset - 1 ? target : headings.length - 1;
+    }
     if (index !== currentIndex) {
       if (currentIndex >= 0) links[currentIndex]?.removeAttribute('aria-current');
       if (index >= 0) links[index]?.setAttribute('aria-current', 'true');
@@ -75,6 +97,10 @@ function init(signal: AbortSignal) {
     queue();
   }
   addEventListener('scroll', queue, { passive: true, signal });
+  // 同一屏能容下多个章末标题。站内路由只改历史条目时，不一定触发滚动。
+  toc?.addEventListener('click', queue, { signal });
+  addEventListener('hashchange', queue, { signal });
+  addEventListener('popstate', queue, { signal });
   addEventListener('resize', invalidate, { passive: true, signal });
   const observer = new ResizeObserver(invalidate);
   observer.observe(article);

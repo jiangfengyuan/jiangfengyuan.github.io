@@ -108,25 +108,29 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     aspect-ratio: 1.92;
     min-width: 0;
     position: relative;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
   }
   .folio-image img {
     width: 100%;
   }
   .art-republica {
-    background: #dce3db;
-    padding: 4% 7%;
+    background: var(--sage);
   }
   .art-republica :global(picture) {
     display: block;
-    width: 100%;
+    width: 80%;
+    height: 88%;
     overflow: hidden;
-    border-radius: 3px;
-    box-shadow: 0 0.4rem 1rem #1c353a24;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
   }
   .art-republica :global(img) {
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
+    background-position: center;
+    background-size: cover;
+    border-radius: inherit;
   }
   .art-dhgt {
     background: #070707;
@@ -136,23 +140,38 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     object-fit: contain;
   }
   .art-flash {
-    background: linear-gradient(130deg, #ded9e1, #c8bbd0);
+    background: var(--cover-ground);
+  }
+  .art-flash::before,
+  .art-flash::after {
+    content: '';
+    position: absolute;
+    inset: 8% 12% -28% 22%;
+    border-radius: 3px;
+    transform: rotate(-22deg);
+    transform-origin: 48% 83%;
+    background: var(--sheet-edge);
+    box-shadow: 4px 8px 16px var(--sheet-shadow), var(--glass-inner);
+  }
+  .art-flash::after {
+    inset-block-start: 16%;
+    transform: rotate(-9deg);
+    background: linear-gradient(145deg, var(--sheet-light), var(--sheet-shade));
   }
   .art-flash img {
+    --bezel: 3px;
     width: 31%;
     position: absolute;
-    top: 17%;
-    transform: rotate(9deg);
-    border: 3px solid #302c35;
-    border-radius: 12% / 5.4%;
-    box-shadow: 0.5rem 0.8rem 1.1rem #4d3c4838;
+    z-index: 1;
+    top: 14%;
+    transform: rotate(8deg);
   }
   .project-entry-copy {
     padding: 1.1rem 0 0.25rem;
     min-width: 0;
   }
   .folio-category {
-    font: 500 0.75rem/1.6 var(--font);
+    font: 500 var(--text-kicker)/1.6 var(--font);
     color: var(--muted);
   }
   .folio-title {
@@ -169,11 +188,12 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
   .folio-title :global(svg) {
     width: 1.15rem;
   }
+  .folio-title:lang(zh) {
+    letter-spacing: var(--tracking-tight-zh);
+  }
   @media (hover: hover) and (pointer: fine) {
-    .project-entry:hover .folio-title {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.14em;
+    .folio-card:not([data-brand]) .project-entry:hover .folio-title {
+      color: var(--accent);
     }
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -198,8 +218,9 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
   }
   .folio-description {
     font-size: 0.9375rem;
-    line-height: 1.65;
+    line-height: var(--leading-normal);
     color: var(--muted);
+    text-wrap: pretty;
   }
   .folio-card[data-brand='dhgt'] {
     background: var(--dhgt-dark-night-blue);
@@ -241,7 +262,7 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     display: flex;
     gap: 0.25rem 1rem;
     flex-wrap: wrap;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
     color: var(--muted);
     font-size: 0.8125rem;
   }
@@ -259,5 +280,9 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     .in-index[data-brand='dhgt'] .project-entry-copy {
       padding: 1.25rem;
     }
+  }
+  :global(:root[data-segmented][data-compact-nav='true']) .in-index .project-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 </style>

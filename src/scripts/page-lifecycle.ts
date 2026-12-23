@@ -1,11 +1,12 @@
-// Runs init on every astro:page-load, aborting the previous page's listeners
-// so ClientRouter navigations never stack duplicate handlers.
+// 首屏不等图片和外部资源。后续页面由 ClientRouter 接手，每个页面只绑定一次。
 export function onPageLoad(init: (signal: AbortSignal) => void) {
   let active: AbortController | undefined;
-  document.addEventListener('astro:before-swap', () => active?.abort());
-  document.addEventListener('astro:page-load', () => {
-    active?.abort();
+  const start = () => {
+    if (active && !active.signal.aborted) return;
     active = new AbortController();
     init(active.signal);
-  });
+  };
+  document.addEventListener('DOMContentLoaded', start, { once: true });
+  document.addEventListener('astro:before-swap', () => active?.abort());
+  document.addEventListener('astro:page-load', start);
 }
