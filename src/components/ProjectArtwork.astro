@@ -1,4 +1,7 @@
 ---
+import { getImage } from 'astro:assets';
+import nookScreen from '../../public/assets/projects/opennook.png';
+import siteCover from '../../public/assets/social/index.png';
 import type { Project } from '../data/content';
 import { t } from '../locales';
 import type { Locale } from '../i18n';
@@ -10,6 +13,27 @@ const { project: p, eager = false } = Astro.props;
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const [width, height] =
   p.id === 'opennook' ? [1440, 297] : p.id === 'simulator' ? [1024, 1024] : [1200, 630];
+// 保留原始文件供分享与替换。列表和详情根据各自的实际画幅请求预览。
+const source =
+  p.image === '/assets/projects/opennook.png'
+    ? nookScreen
+    : p.image === '/assets/social/index.png'
+      ? siteCover
+      : undefined;
+const sizes = p.id === 'website'
+  ? '(max-width: 800px) 66vw, (max-width: 1280px) 33vw, 430px'
+  : !eager
+    ? '(max-width: 600px) 92vw, (max-width: 900px) 45vw, 420px'
+    : '(max-width: 850px) 92vw, (max-width: 1280px) 46vw, 600px';
+const preview = source
+  ? await getImage({
+      src: source,
+      format: 'webp',
+      quality: 93,
+      sizes,
+      widths: [320, 400, 480, 600, 800, 960, 1200, 1440].filter((size) => size <= source.width),
+    })
+  : undefined;
 ---
 
 <div class:list={['project-art', 'folio-image', 'art-' + p.id]} data-project-art>
@@ -104,6 +128,8 @@ const [width, height] =
   )}
   <img
     src={p.image}
+    srcset={preview?.srcSet.attribute}
+    sizes={preview ? sizes : undefined}
     alt={t(p.imageAlt, locale)}
     width={width}
     height={height}

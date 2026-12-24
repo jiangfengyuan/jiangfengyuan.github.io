@@ -19,6 +19,9 @@ export function initImageFeedback(signal: AbortSignal) {
       panel(note, true);
     };
     img.addEventListener('error', fail, { signal });
-    if (img.complete && img.naturalWidth === 0) fail();
+    // WebKit 可能在选定懒加载预览前报告 complete。等浏览器真正选图，
+    // 否则尚未发起请求的卡片也会被永久替换成错误提示。
+    const waitingForSource = img.loading === 'lazy' && !img.currentSrc;
+    if (!waitingForSource && img.complete && img.naturalWidth === 0) fail();
   });
 }

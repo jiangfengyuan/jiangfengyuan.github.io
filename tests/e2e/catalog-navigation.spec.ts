@@ -289,6 +289,40 @@ test('200% text keeps the English catalogue, club and menu within the tablet vie
   await expect(page.locator('[data-nav-trigger="projects"]')).toBeVisible();
 });
 
+test('high-density previews still load when jumping straight to the last group', async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    baseURL,
+    deviceScaleFactor: 3,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto('/');
+    await settled(page);
+    await page.goto('/projects/');
+    await settled(page);
+    for (const id of ['opennook', 'website']) {
+      const art = page.locator('#work-' + id + ' [data-project-art]');
+      await art.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const image = art.locator('img');
+      await expect(image).toBeVisible();
+      await expect
+        .poll(() =>
+          image.evaluate(
+            (img: HTMLImageElement) => img.naturalWidth > 0 && img.currentSrc.endsWith('.webp'),
+          ),
+        )
+        .toBe(true);
+      await expect(art.locator('.image-error')).toHaveCount(0);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test('archived routes, keyboard and project links work without JavaScript', async ({
   browser,
   baseURL,

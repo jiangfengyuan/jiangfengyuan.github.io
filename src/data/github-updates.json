@@ -1,10 +1,34 @@
 {
   "website": {
-    "head": "ff44e52e24aac7763b2885e550585b6c0994de1a",
+    "head": "86126a67a396db874e7b414fecfcbdebfd63ea91",
     "versions": [
       "316422347@2026-05-01T15:13:39Z"
     ],
     "notes": [
+      {
+        "id": "gh-website-80cb4b430b76",
+        "project": "website",
+        "date": "2026-12-24",
+        "at": "2026-12-24T13:05:24Z",
+        "kind": "progress",
+        "title": {
+          "zh": "作品目录新增三个项目",
+          "en": "Three additions to the project index"
+        },
+        "body": {
+          "zh": "OpenNook、MimiEnterprise 和本站都有了中英文介绍。从 Flash 返回首页时，封面会重新合拢。",
+          "en": "OpenNook, MimiEnterprise and this site now have pages in both languages. Return home from Flash to see the cover fold back into place."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/80cb4b430b765748b99eb44250108fea58588377",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
       {
         "id": "gh-website-b7e298f00e0c",
         "project": "website",
