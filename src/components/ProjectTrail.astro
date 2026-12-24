@@ -1,0 +1,66 @@
+---
+import Text from './Text.astro';
+import Icon from './Icon.astro';
+import type { Project } from '../data/content';
+import { hrefFor, type Locale } from '../i18n';
+const { project: p } = Astro.props as { project: Project };
+const locale = (Astro.currentLocale ?? 'zh') as Locale;
+---
+
+<div class="project-trail">
+  <a
+    data-project-return={p.id}
+    href={hrefFor('/projects/#work-' + p.id, locale)}
+    data-home-target={hrefFor(p.id === 'flash' ? '/' : '/#work-' + p.id, locale)}
+  >
+    <Icon name="back" size={16} />
+    <Text text={{ zh: '作品目录', en: 'Project index' }} />
+  </a>
+  <span class="eyebrow">
+    <Text text={p.category} />
+  </span>
+</div>
+
+<style>
+  .project-trail {
+    container: trail / inline-size;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
+    font-size: var(--text-kicker);
+    margin-block: -0.75rem -0.55rem;
+    color: var(--muted);
+  }
+  .project-trail a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    font-weight: 550;
+    color: var(--ink);
+  }
+  .project-trail a:hover {
+    color: var(--accent);
+  }
+  .project-trail a :global(svg) {
+    color: var(--accent);
+  }
+  .project-trail .eyebrow {
+    font-size: inherit;
+    padding-inline-start: 0.9rem;
+    border-inline-start: 1px solid var(--line-strong);
+    letter-spacing: normal;
+    line-height: 1.35;
+    margin: 0;
+    text-transform: none;
+  }
+  @container trail (max-width: 22rem) {
+    .project-trail .eyebrow:lang(en) {
+      flex-basis: 100%;
+      padding-inline-start: 0;
+      border: 0;
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>

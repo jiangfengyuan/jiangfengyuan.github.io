@@ -7,12 +7,13 @@ import Icon from '../Icon.astro';
 import ProjectCard from '../ProjectCard.astro';
 import PostList from '../PostList.astro';
 import UpdateList from '../UpdateList.astro';
-import { profile, projects, homeUpdates, publishedPosts } from '../../data/content';
+import { profile, projectById, workGroups, homeUpdates, publishedPosts } from '../../data/content';
 import { hrefFor, type Locale } from '../../i18n';
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
-const flash = projects.find((project) => project.id === 'flash')!;
+const flash = projectById('flash');
 const posts = await publishedPosts(locale);
-const otherProjects = projects.filter((project) => project.id !== flash.id);
+const otherProjects = workGroups.flatMap(({ items }) => items)
+  .filter((project) => project.id !== flash.id && project.id !== 'website');
 const coverSizes = '(max-width: 680px) 24vw, (max-width: 1280px) 17vw, 220px';
 // CMS editors can replace the preview with another uploaded asset.
 const cover = flash.image === '/assets/flash/home.webp'
@@ -90,14 +91,18 @@ const cover = flash.image === '/assets/flash/home.webp'
       </figure>
     </section>
 
-    <section id="projects" class="work-shelf" data-scroll-sequence="portfolio" data-scroll-key="works">
+    <section id="projects" class="work-shelf" aria-labelledby="work-heading" data-scroll-sequence="portfolio" data-scroll-key="works">
       <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
       <div class="folio-heading">
-        <h2>
+        <h2 id="work-heading">
           <Text text={{ zh: '更多作品', en: 'More work' }} />
         </h2>
         <a class="folio-link" href={hrefFor('/projects/', locale)}>
           <Text text={{ zh: '作品目录', en: 'Project index' }} />
+          <Icon size={16} />
+        </a>
+        <a id="work-website" class="folio-link" data-shared-trigger="website" href={hrefFor(projectById('website').href, locale)}>
+          <Text text={{ zh: '本站设计', en: 'About this site' }} />
           <Icon size={16} />
         </a>
       </div>
@@ -106,19 +111,6 @@ const cover = flash.image === '/assets/flash/home.webp'
       ))}
     </section>
 
-    <section class="portfolio-band" aria-labelledby="writing-heading" data-scroll-sequence="portfolio" data-scroll-key="writing">
-      <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
-      <div class="folio-heading">
-        <h2 id="writing-heading">
-          <Text text={{ zh: '近期写作', en: 'Recent writing' }} />
-        </h2>
-        <a class="folio-link" href={hrefFor('/blog/', locale)}>
-          <Text text={{ zh: '全部文章', en: 'All writing' }} />
-          <Icon size={16} />
-        </a>
-      </div>
-      <PostList posts={posts.slice(0, 3)} />
-    </section>
     <section class="portfolio-band" aria-labelledby="updates-heading" data-scroll-sequence="portfolio" data-scroll-key="updates">
       <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
       <div class="folio-heading">
@@ -131,6 +123,19 @@ const cover = flash.image === '/assets/flash/home.webp'
         </a>
       </div>
       <UpdateList items={homeUpdates} />
+    </section>
+    <section class="portfolio-band" aria-labelledby="writing-heading" data-scroll-sequence="portfolio" data-scroll-key="writing">
+      <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
+      <div class="folio-heading">
+        <h2 id="writing-heading">
+          <Text text={{ zh: '近期写作', en: 'Recent writing' }} />
+        </h2>
+        <a class="folio-link" href={hrefFor('/blog/', locale)}>
+          <Text text={{ zh: '全部文章', en: 'All writing' }} />
+          <Icon size={16} />
+        </a>
+      </div>
+      <PostList posts={posts.slice(0, 3)} />
     </section>
     <section id="about" class="portfolio-band last-band" data-scroll-sequence data-scroll-key="about">
       <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
@@ -362,6 +367,9 @@ const cover = flash.image === '/assets/flash/home.webp'
     font-size: var(--text-kicker);
     font-variant-numeric: tabular-nums;
   }
+  .portfolio {
+    container: portfolio / inline-size;
+  }
   .work-shelf,
   .portfolio-band {
     display: grid;
@@ -380,6 +388,13 @@ const cover = flash.image === '/assets/flash/home.webp'
   .work-shelf {
     grid-template-columns: var(--side-column) repeat(2, minmax(0, 1fr));
   }
+  .work-shelf .folio-heading {
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .work-shelf .folio-heading .folio-link + .folio-link { margin-top: 0; }
   .portfolio-band {
     grid-template-columns: var(--side-column) minmax(0, 1fr);
   }
@@ -427,10 +442,14 @@ const cover = flash.image === '/assets/flash/home.webp'
     .cover {
       gap: 2rem;
     }
+  }
+  @container portfolio (max-width: 49rem) {
     .work-shelf {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .work-shelf .folio-heading {
+      grid-row: auto;
+      flex-direction: row;
       grid-column: 1 / -1;
       display: flex;
       align-items: center;
@@ -438,6 +457,7 @@ const cover = flash.image === '/assets/flash/home.webp'
       gap: 1rem;
       flex-wrap: wrap;
     }
+    .work-shelf .folio-heading h2 { margin-inline-end: auto; }
     .work-shelf .folio-link {
       margin-top: 0;
     }
@@ -460,6 +480,8 @@ const cover = flash.image === '/assets/flash/home.webp'
     .cover-actions {
       margin-top: 1.15rem;
     }
+  }
+  @container portfolio (max-width: 39rem) {
     .portfolio-band {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -487,12 +509,20 @@ const cover = flash.image === '/assets/flash/home.webp'
     .cover-actions {
       column-gap: 1rem;
     }
-
+    .cover-figure figcaption {
+      font-size: 0.75rem;
+    }
+  }
+  @container portfolio (max-width: 31rem) {
     .work-shelf {
       grid-template-columns: minmax(0, 1fr);
     }
-    .cover-figure figcaption {
-      font-size: 0.75rem;
+    .work-shelf .folio-heading {
+      gap: 0.375rem 1.5rem;
+      justify-content: flex-start;
+    }
+    .work-shelf .folio-heading h2 {
+      flex-basis: 100%;
     }
   }
   @media (max-width: 360px) {

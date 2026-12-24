@@ -3,7 +3,7 @@ import type {
   TransitionBeforeSwapEvent,
 } from 'astro:transitions/client';
 
-import { pathForLocale } from '../i18n';
+import { localeFromPath, pathForLocale } from '../i18n';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const running = new Set<Animation>();
@@ -161,6 +161,7 @@ interface PageNavigation {
   project?: ProjectOrigin;
   recordOrigin: boolean;
   returning: boolean;
+  restoreOrigin: boolean;
   returnScroll?: number;
   language: boolean;
   chapter?: string;
@@ -217,21 +218,33 @@ function nameNotesHeading(doc: Document, navigation: PageNavigation) {
   return heading;
 }
 
+// 连续后退、前进时，懒加载图片可能还没解码，页面上显示的仍是前一张预览。
+const pendingPreviews = new WeakMap<HTMLImageElement, string>();
 function nameImage(doc: Document, navigation: PageNavigation, detail: boolean) {
   if (!navigation.project) return;
   const selector = projectSelector(navigation.project, detail ? 'shared-media' : 'shared-link');
+  // 封面图与产品图分层移动。其余新作品的构图整体移动，避免标志离开底图。
+  const artwork = doc.querySelector<HTMLElement>(selector + ' [data-project-art]');
+  if (artwork) {
+    artwork.style.viewTransitionName = 'project-visual';
+    navigation.layers.push(artwork);
+    return artwork;
+  }
   const image = doc.querySelector<HTMLImageElement>(selector + ' img');
   if (!image || image.hidden || image.dataset.failed) return;
   if (doc === document) {
     // 只复用已显示的站内预览。详情图在慢网下可以继续加载，不阻塞切页。
-    if (!image.naturalWidth) return;
-    if (image.currentSrc && new URL(image.currentSrc).origin === location.origin)
-      navigation.preview = image.currentSrc;
+    const preview = image.naturalWidth ? image.currentSrc : pendingPreviews.get(image);
+    if (!preview) return;
+    if (new URL(preview).origin === location.origin) navigation.preview = preview;
   } else if (navigation.preview && !image.naturalWidth) {
+    pendingPreviews.set(image, navigation.preview);
+    image.loading = 'eager';
     image.style.backgroundImage = `url(${JSON.stringify(navigation.preview)})`;
     // Firefox 在等待原图时也会绘制替代文字，避免它覆盖已显示的预览。
     image.style.color = 'transparent';
     const clear = () => {
+      pendingPreviews.delete(image);
       image.style.removeProperty('background-image');
       image.style.removeProperty('color');
       image.removeEventListener('load', clear);
@@ -328,27 +341,56 @@ document.addEventListener('astro:before-preparation', (e) => {
   const language =
     !!event.sourceElement?.closest('[data-lang-link], [data-lang-hint-link]') ||
     (from !== to && pathForLocale(from, 'zh') === pathForLocale(to, 'zh'));
-  const recordOrigin = !!key && !traversing && !language;
-  const returning =
+  const translatedOrigin =
+    language &&
+    !traversing &&
+    displayedOrigin?.detail === from &&
+    pathForLocale(from, 'zh') === pathForLocale(to, 'zh')
+      ? {
+          ...displayedOrigin,
+          detail: to,
+          listing: pathForLocale(displayedOrigin.listing, localeFromPath(to)),
+        }
+      : undefined;
+  const recordOrigin = !!translatedOrigin || (!!key && !traversing && !language);
+  const restoreOrigin =
     traversing && displayedOrigin?.detail === from && displayedOrigin.listing === to;
+  // 点字标、首页菜单或作品页的返回链接也是退出。只给真正的历史回退还原旧滚动位置。
+  const mediaKey = document.querySelector<HTMLElement>('main [data-shared-media]')?.dataset
+    .sharedMedia;
+  const listing = pathForLocale(to, 'zh');
+  const leavingProject =
+    !!mediaKey && !language && !recordOrigin && (listing === '/' || listing === '/projects/');
+  const returning = restoreOrigin || leavingProject;
   let project: ProjectOrigin | undefined;
-  if (recordOrigin && key) {
+  if (translatedOrigin) {
+    project = translatedOrigin;
+  } else if (recordOrigin && key) {
     project = { listing: from, detail: to, key, trigger: !!clicked?.dataset.sharedTrigger };
-  } else if (!language && returning) {
+  } else if (!language && restoreOrigin) {
     project = displayedOrigin;
+  } else if (
+    leavingProject &&
+    mediaKey &&
+    ((mediaKey === 'flash' && !event.to.hash) || event.to.hash === '#work-' + mediaKey)
+  ) {
+    // 没有锚点时，只有 Flash 在首页和目录都处于第一屏。
+    project = { listing: to, detail: from, key: mediaKey, trigger: false };
   } else if (!language && traversing) {
     const target = entryOrigin();
     if (target?.listing === from && target.detail === to) project = target;
   }
-  // 从产品页进入长归档时，先定位旧文再取转场快照。避免 WebKit 在换页途中
-  // 中断跨越几十条动态的平滑滚动。后退和前进依旧交给历史记录恢复。
-  const noteLink =
-    !traversing && !language && !!event.to.hash && pathForLocale(to, 'zh') === '/updates/';
-  let chapter = noteLink ? event.to.hash.slice(1) : undefined;
+  // 跨页时先定位作品或动态，再取转场快照。后退和前进交给历史记录恢复。
+  const anchoredEntry =
+    !traversing &&
+    !language &&
+    !!event.to.hash &&
+    (listing === '/updates/' || (leavingProject && event.to.hash === '#work-' + mediaKey));
+  let chapter = anchoredEntry ? event.to.hash.slice(1) : undefined;
   // 读者仍停在刚点过的章节时，优先对齐译文标题。已继续阅读时沿用进度。
   if (language && !traversing && event.from.hash) {
     const target = document.querySelector<HTMLElement>(
-      '.article-content :target, .update-row:target',
+      '.article-content :target, .update-row:target, [id^="work-"]:target, .work-group:target',
     );
     if (target) {
       const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
@@ -361,15 +403,18 @@ document.addEventListener('astro:before-preparation', (e) => {
     signal: event.signal,
     project,
     returning,
+    restoreOrigin,
     returnScroll:
-      returning && typeof history.state?.scrollY === 'number' ? history.state.scrollY : undefined,
+      restoreOrigin && typeof history.state?.scrollY === 'number'
+        ? history.state.scrollY
+        : undefined,
     recordOrigin,
     language,
     chapter,
     readingNote: language && !traversing && !chapter ? currentNote() : undefined,
     swapped: false,
     layers: [],
-    readingProgress: noteLink
+    readingProgress: anchoredEntry
       ? 0
       : language && !traversing
         ? scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
@@ -377,7 +422,7 @@ document.addEventListener('astro:before-preparation', (e) => {
   };
   pageNavigation = navigation;
   if (pageMotionAvailable()) {
-    document.documentElement.dataset.direction = event.direction;
+    document.documentElement.dataset.direction = returning ? 'back' : event.direction;
     if (language) document.documentElement.dataset.motion = 'language';
     else if (nameNotesHeading(document, navigation))
       document.documentElement.dataset.motion = 'notes';
@@ -406,7 +451,7 @@ document.addEventListener('astro:before-swap', (e) => {
     clearPageVisual(navigation);
     return;
   }
-  root.dataset.direction = event.direction;
+  root.dataset.direction = navigation.returning ? 'back' : event.direction;
   if (navigation.language) root.dataset.motion = 'language';
   else if (navigation.layers.length && nameNotesHeading(event.newDocument, navigation))
     root.dataset.motion = 'notes';
@@ -465,7 +510,13 @@ document.addEventListener('astro:page-load', () => {
       restoreReadingProgress(navigation.readingProgress, navigation);
       document.documentElement.style.removeProperty('scroll-behavior');
     }
-    if (navigation.returning && navigation.project) {
+    if (navigation.returning && navigation.chapter?.startsWith('work-')) {
+      const target = document.getElementById(navigation.chapter);
+      const link = target?.matches('a')
+        ? target
+        : target?.querySelector<HTMLElement>('.project-entry');
+      link?.focus({ preventScroll: true });
+    } else if (navigation.restoreOrigin && navigation.project) {
       const attr = navigation.project.trigger ? 'shared-trigger' : 'shared-link';
       // Astro first restores scroll on the static markup. A rehydrated header
       // or language hint can change the maximum height, especially on mobile.

@@ -4,6 +4,8 @@ import '../../styles/republica.css';
 import Text from '../Text.astro';
 import Icon from '../Icon.astro';
 import SectionHeading from '../SectionHeading.astro';
+import ProjectTrail from '../ProjectTrail.astro';
+import ProjectNotes from '../ProjectNotes.astro';
 import { Picture } from 'astro:assets';
 import cover from '../../assets/republica/start-screen.png';
 import { projects } from '../../data/content';
@@ -27,9 +29,7 @@ const metrics = [
 >
   <div class="container">
     <header class="page-hero">
-      <p class="eyebrow">
-        <Text text={p.category} />
-      </p>
+      <ProjectTrail project={p} />
       <h1>
         Cloud Republic<span class="wordmark-dot">.</span>
       </h1>
@@ -43,11 +43,11 @@ const metrics = [
         />
       </p>
       <div class="actions">
-        <a class="btn primary" href={p.action}>
+        <a class="btn primary" href={p.action} target="_blank" rel="noopener noreferrer">
           <Text text={{ zh: '开始试玩', en: 'Play the game' }} />
           <Icon name="external" />
         </a>
-        <a class="btn" href={p.github}>
+        <a class="btn" href={p.github} target="_blank" rel="noopener noreferrer">
           GitHub <Icon name="external" />
         </a>
       </div>
@@ -130,5 +130,6 @@ const metrics = [
         </a>
       </div>
     </section>
+    <ProjectNotes project={p} />
   </div>
 </Base>

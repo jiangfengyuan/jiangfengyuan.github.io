@@ -1,14 +1,22 @@
 import { defineConfig } from 'astro/config';
 import { unified, rehypeShiki } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
+import { site as pagesSite } from './src/data/site.mjs';
 import { articleHeadings } from './src/plugins/article-headings.mjs';
 import { externalImages } from './src/plugins/external-images.mjs';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 export default defineConfig({
-  site: 'https://hayden-max.cn',
+  // Pages 的站点地图与页面 canonical 保持一致，独立部署沿用自己的域名。
+  site:
+    process.env.GITHUB_REPOSITORY === 'jiangfengyuan/jiangfengyuan.github.io'
+      ? pagesSite
+      : 'https://hayden-max.cn',
   output: 'static',
+  // 客户端切页后，浏览器仍会执行先前页面的 CSP。按页输出同源样式表，
+  // 避免新页面的内联样式被旧页面的哈希列表拦截。
+  build: { inlineStylesheets: 'never' },
   prefetch: true,
   // Astro emits the CSP <meta> per page and hashes its own inline scripts, so script-src needs no 'unsafe-inline'.
   security: {

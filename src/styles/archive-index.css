@@ -27,6 +27,15 @@
   min-width: 0;
   margin-bottom: 0.75rem;
 }
+.archive-project-links .text-link {
+  min-height: 44px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.archive-project-links .text-link:hover,
+.archive-project-links svg {
+  color: var(--accent);
+}
 .archive-label {
   margin: 0;
   font: 550 var(--text-kicker) / 1.5 var(--mono);

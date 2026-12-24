@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>MimiEnterprise</title>
+  <rect x="42" y="42" width="940" height="940" rx="205" fill="#153C32"/>
+  <rect x="76" y="76" width="872" height="872" rx="174" fill="#E2B677"/>
+  <rect x="88" y="88" width="848" height="848" rx="163" fill="#205344"/>
+  <polygon fill="#F6EAD0" points="190,764 190,307 285,253 510,520 738,253 833,307 833,764 714,764 714,455 510,695 308,455 308,764"/>
+  <polygon fill="#F0BD72" points="358,282 510,193 665,282 510,440"/>
+  <polygon fill="#EBD2A1" points="357,762 357,590 458,709 458,762"/>
+  <polygon fill="#EBD2A1" points="565,762 565,709 665,590 665,762"/>
+  <rect x="190" y="802" width="643" height="22" rx="11" fill="#E2B677"/>
+</svg>

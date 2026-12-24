@@ -46,6 +46,8 @@
 }
 .site-header .site-nav {
   gap: clamp(4px, 1.1vw, 16px);
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 .nav-entry {
   display: flex;

@@ -19,7 +19,10 @@ npm run test:e2e
 
 ## 页面和内容
 
-- `/` 以 Flash 一闪的 Android 实际界面作作品封面，后续展示 Cloud Republic、DHGT 与近期写作；`/projects/` 为完整作品目录，`/about/` 为个人资料与联系。
+- `/` 以 Flash 一闪的 Android 实际界面作封面，依次展示更多作品、项目动态、近期写作和个人介绍。`/about/` 为个人资料与联系。
+- [作品目录](https://jiangfengyuan.github.io/projects/) 分为[应用](https://jiangfengyuan.github.io/projects/#apps)、[游戏](https://jiangfengyuan.github.io/projects/#games)和[网站与社团](https://jiangfengyuan.github.io/projects/#web)。每个公开项目都能直达对应的 GitHub 仓库和动态。项目介绍也提供最近一条完整动态及返回原作品的入口。
+- `/projects/opennook/`、`/projects/mimienterprise/` 和 `/projects/website/` 从 `src/data/projects.json` 生成。MimiEnterprise 对应 Simulator 仓库。目录分组和导航共用 `src/data/content.ts` 中的 `workGroups`，自动同步只更新项目动态。
+- 本仓库在 GitHub Actions 上构建时，站点地图使用与页面规范链接一致的 `jiangfengyuan.github.io`。独立构建保留 `hayden-max.cn` 配置。
 - `/flash/`、`/republica/` 为独立产品页。原 `/dhgt/`、`/dhgt.html` 及七种外语版本跳转至 [DHGT 独立官网](https://dhgtmotorsport.cn/) 的对应语言首页。启用脚本时保留查询参数和章节锚点，禁用脚本时仍可通过自动刷新或页内链接进入对应语言首页。
 - `/blog/` 写作列表；`/blog/<ID>/` 预渲染文章；`/updates/` 项目动态。
 - `/blog-admin/` 文章导入工具：仅在本地 `npm run dev` 时可用；线上构建只输出说明页（noindex，不进入导航或 sitemap）。
@@ -28,6 +31,8 @@ npm run test:e2e
 - 站点外壳加载公共设计变量、导航和交互样式；产品页、品牌页、文章阅读和筛选界面各自引入所需规则。中英文 RSS 与搜索索引统一由 `src/data/writing-endpoints.ts` 生成。
 
 中文为默认语言（`/`），英文为独立静态页面（`/en/`）；语言由 URL 决定，语言切换按钮跳转到对应语言的同一页面，并保留 query 与 hash，禁用 JavaScript 时同样可用。页面输出 `hreflang` 与 canonical，sitemap 含语言互链。`site-theme` 保存主题偏好，首次跟随系统。主要内容与导航在禁用 JavaScript 时也能访问。页面间导航使用 View Transitions 淡入淡出，滚动进场动画仅在启用 JavaScript 且未开启减弱动态效果时生效。从写作列表打开文章时，文章层带骨架从右侧推入，随后标题由低处逐字浮现并上移、封面图自下而上展开、正文淡入（`src/scripts/article-open.ts`）；开启减弱动态效果时直接显示完整文章。首页、作品页的大图经构建管线生成 AVIF/WebP 多尺寸。部分交互（如主题切换、复制邮箱成功）在支持 `navigator.vibrate` 的设备上提供短振动反馈，属于渐进增强；iOS 与鸿蒙等环境待真机验证，视觉与文本反馈始终保留。非中文浏览器首次访问时显示 English hint，可一键前往英文首页或关闭，不影响默认中文内容。
+
+首页进入 Flash 时展开纸页。通过浏览器后退、站点字标、首页菜单或详情页的返回链接回到首页时，纸页重新合拢。从作品目录进入详情再返回，会定位到对应卡片。开启减少动态效果后直接切换。禁用 JavaScript 时，详情页的返回链接始终指向目录中对应的作品。
 
 ## GitHub 项目动态
 

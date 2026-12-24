@@ -2,7 +2,7 @@
 import { t } from '../locales';
 import Text from './Text.astro';
 import CopyEmail from './CopyEmail.astro';
-import { profile } from '../data/content';
+import { profile, projectById } from '../data/content';
 import { hrefFor, linkFor, type Locale } from '../i18n';
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const newTab = (name: string) =>
@@ -53,8 +53,8 @@ const newTab = (name: string) =>
         <span aria-hidden="true">↑</span>
       </a>
     </div>
-    <span>
-      <Text text={{ zh: '用心设计，持续生长。', en: 'Made with care. Always growing.' }} />
-    </span>
+    <a href={hrefFor(projectById('website').href, locale)}>
+      <Text text={{ zh: '本站设计', en: 'About this site' }} />
+    </a>
   </div>
 </footer>

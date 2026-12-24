@@ -2,7 +2,8 @@
 import { t } from '../locales';
 import Text from './Text.astro';
 import Icon from './Icon.astro';
-import { publishedPosts } from '../data/content';
+import { publishedPosts, workGroups, type Project } from '../data/content';
+import { projectNames } from '../data/project-notes';
 import { hrefFor, linkFor, pathForLocale, postSlug, type Locale } from '../i18n';
 const { active = '' } = Astro.props;
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
@@ -22,14 +23,18 @@ const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
 const links = [
   ['home', '/', { zh: '首页', en: 'Home' }],
   ['projects', '/projects/', { zh: '作品', en: 'Projects' }],
-  ['blog', '/blog/', { zh: '写作', en: 'Writing' }],
   ['updates', '/updates/', { zh: '动态', en: 'Updates' }],
+  ['blog', '/blog/', { zh: '写作', en: 'Writing' }],
   ['about', '/about/', { zh: '关于', en: 'About' }],
 ] as const;
 const latest = (await publishedPosts(locale)).slice(0, 3);
 type Entry = [string, string, string];
 type Group = { title: { zh: string; en: string }; items: Entry[] };
 const group = (zh: string, en: string, items: Entry[]): Group => ({ title: { zh, en }, items });
+const software = workGroups.filter(({ id }) => id !== 'web').flatMap(({ items }) => items);
+const web = workGroups.find(({ id }) => id === 'web')!;
+const projectEntry = (p: Project): Entry => [p.href, projectNames[p.id].zh, p.id === 'flash' ? p.name : projectNames[p.id].en];
+const notesEntry = (p: Project): Entry => ['/updates/?project=' + p.id, projectNames[p.id].zh, projectNames[p.id].en];
 const menus: Record<string, Group[]> = {
   home: [
     group('探索这个空间', 'Explore this space', [
@@ -37,11 +42,7 @@ const menus: Record<string, Group[]> = {
       ['/projects/', '作品与项目', 'Projects'],
       ['/blog/', '阅读文章', 'Read the journal'],
     ]),
-    group('正在做的事', 'In the making', [
-      ['/flash/', 'Flash 一闪', 'Flash 一闪'],
-      ['/republica/', 'Cloud Republic', 'Cloud Republic'],
-      ['/dhgt/', 'DHGT 社团', 'DHGT'],
-    ]),
+    group('应用与游戏', 'Apps & games', software.map(projectEntry)),
     group('认识 Hayden', 'Meet Hayden', [
       ['/about/', '关于我', 'About me'],
       ['/updates/', '最近动态', 'Recent updates'],
@@ -51,18 +52,14 @@ const menus: Record<string, Group[]> = {
   projects: [
     group('探索作品', 'Explore projects', [
       ['/projects/', '全部作品', 'All projects'],
-      ['/flash/', 'Flash 一闪', 'Flash 一闪'],
-      ['/republica/', 'Cloud Republic', 'Cloud Republic'],
-      ['/dhgt/', 'DHGT', 'DHGT'],
+      ['/updates/', '项目动态', 'Project notes'],
+      ['/about/#contact', '交流与合作', 'Get in touch'],
     ]),
-    group('进一步了解', 'Take a closer look', [
-      ['/updates/', '项目动态', 'Project updates'],
+    group('应用与游戏', 'Apps & games', software.map(projectEntry)),
+    group(web.title.zh, web.title.en, [
+      ...web.items.map(projectEntry),
       ['/dhgt/#activities', '社团活动', 'Club activities'],
-      ['/dhgt/#visuals', '视觉作品', 'Visual work'],
-    ]),
-    group('交流与合作', 'Connect', [
-      ['/about/#skills', '技能与工具', 'Skills & tools'],
-      ['/about/#contact', '联系我', 'Get in touch'],
+      ['/dhgt/#visuals', '社团视觉', 'Club gallery'],
     ]),
   ],
   blog: [
@@ -90,15 +87,8 @@ const menus: Record<string, Group[]> = {
       ['/updates/', '全部动态', 'All updates'],
       ['/projects/', '探索项目', 'Explore projects'],
     ]),
-    group('项目入口', 'Project shortcuts', [
-      ['/flash/', 'Flash 一闪', 'Flash 一闪'],
-      ['/republica/', 'Cloud Republic', 'Cloud Republic'],
-      ['/dhgt/', 'DHGT 社团', 'DHGT'],
-    ]),
-    group('更多内容', 'More to explore', [
-      ['/blog/', '最新写作', 'Writing'],
-      ['/about/#contact', '交流与反馈', 'Get in touch'],
-    ]),
+    group('应用与游戏动态', 'App & game notes', software.map(notesEntry)),
+    group('网站与社团动态', 'Web & community notes', web.items.map(notesEntry)),
   ],
   about: [
     group('认识 Hayden', 'Meet Hayden', [

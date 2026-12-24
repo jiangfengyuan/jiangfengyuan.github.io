@@ -4,6 +4,8 @@ import '../../styles/flash.css';
 import Text from '../Text.astro';
 import Icon from '../Icon.astro';
 import SectionHeading from '../SectionHeading.astro';
+import ProjectTrail from '../ProjectTrail.astro';
+import ProjectNotes from '../ProjectNotes.astro';
 import { projects } from '../../data/content';
 import { hrefFor, type Locale } from '../../i18n';
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
@@ -54,9 +56,7 @@ const platforms = [
   <div class="container paper-page">
     <section class="product-hero">
       <div class="product-copy">
-        <p class="eyebrow">
-          <Text text={p.category} />
-        </p>
+        <ProjectTrail project={p} />
         <h1>
           Flash <span lang="zh-CN" class="wordmark-ending">一闪<span class="wordmark-dot" aria-hidden="true">.</span></span>
         </h1>
@@ -88,7 +88,7 @@ const platforms = [
             <Text text={{ zh: 'Paper 测试进展', en: 'Paper testing updates' }} />
             <Icon />
           </a>
-          <a class="btn" href={p.action}>
+          <a class="btn" href={p.action} target="_blank" rel="noopener noreferrer">
             <Text text={{ zh: '历史版本', en: 'Past releases' }} />
             <Icon name="external" />
           </a>
@@ -182,11 +182,12 @@ const platforms = [
             />
           </p>
         </div>
-        <a class="btn" href={p.github}>
+        <a class="btn" href={p.github} target="_blank" rel="noopener noreferrer">
           <Text text={{ zh: 'GitHub 仓库', en: 'GitHub repository' }} />
           <Icon name="external" />
         </a>
       </div>
     </section>
+    <ProjectNotes project={p} />
   </div>
 </Base>

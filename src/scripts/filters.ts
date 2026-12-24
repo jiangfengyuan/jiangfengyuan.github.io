@@ -29,6 +29,7 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
     ),
   ];
   const status = root.querySelector<HTMLElement>('[data-result-count]');
+  const related = root.querySelectorAll<HTMLElement>('[data-archive-project]');
   const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
   let selected = 'all';
   let previousCount = -1;
@@ -77,6 +78,7 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
         String((b.dataset.filterTag || b.dataset.filterProject) === selected),
       ),
     );
+    related.forEach((link) => (link.hidden = link.dataset.archiveProject !== selected));
     if (status)
       status.textContent = localized(
         `${count} ${kind === 'blog' ? '篇文章' : '条记录'}`,

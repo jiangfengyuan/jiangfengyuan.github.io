@@ -9,10 +9,18 @@ const link = z
       /^(\/?[A-Za-z0-9._-]+[\w./#?=&%-]*|\/|\.\/)$/u.test(value),
     'Use a local path or an HTTP(S) URL',
   );
+export const projectIds = [
+  'flash',
+  'opennook',
+  'republica',
+  'simulator',
+  'website',
+  'dhgt',
+] as const;
 export const projectsSchema = z
   .array(
     z.object({
-      id: z.enum(['flash', 'republica', 'dhgt']),
+      id: z.enum(projectIds),
       name: z.string().min(1),
       subtitle: localized,
       category: localized,
@@ -31,8 +39,10 @@ export const projectsSchema = z
     }),
   )
   .refine(
-    (items) => new Set(items.map((p) => p.id)).size === 3 && items.length === 3,
-    'Keep all three unique project IDs',
+    (items) =>
+      new Set(items.map((p) => p.id)).size === projectIds.length &&
+      items.length === projectIds.length,
+    'Keep one entry for every project',
   );
 export const updatesSchema = z
   .array(
@@ -40,7 +50,7 @@ export const updatesSchema = z
       .object({
         id: z.string().regex(/^[A-Za-z0-9_-]+$/),
         date: z.iso.date(),
-        project: z.enum(['flash', 'republica', 'dhgt', 'website', 'opennook', 'simulator']),
+        project: z.enum(projectIds),
         kind: z.enum(['manual', 'progress', 'release', 'preview', 'brief']).default('manual'),
         title: localized,
         body: localized.optional(),

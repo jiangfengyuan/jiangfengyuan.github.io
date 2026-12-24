@@ -1,10 +1,10 @@
-// 作品目录和动态的范围不同。DHGT 保留旧文，首页只列五个在同步的项目。
+// 作品目录和动态共用项目名称。DHGT 保留旧文，首页动态只列五个在同步的项目。
 export const projectNames = {
   flash: { zh: 'Flash 一闪', en: 'Flash' },
-  republica: { zh: 'Cloud Republic', en: 'Cloud Republic' },
-  website: { zh: 'Hayden 官网', en: 'Hayden’s site' },
   opennook: { zh: 'OpenNook', en: 'OpenNook' },
+  republica: { zh: 'Cloud Republic', en: 'Cloud Republic' },
   simulator: { zh: 'MimiEnterprise', en: 'MimiEnterprise' },
+  website: { zh: 'Hayden 官网', en: 'Hayden’s site' },
   dhgt: { zh: 'DHGT', en: 'DHGT' },
 } as const;
 

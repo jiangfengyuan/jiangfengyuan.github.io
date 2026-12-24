@@ -7,7 +7,7 @@ html {
 /* 切页和直达链接先落位。避免前一次平滑滚动在新页面继续，改变阅读进度。
    Tab 键移到下一组链接时，焦点环和目标也一起立即出现。 */
 html[data-astro-transition],
-html:has(.profile-contact:target, .update-row:target),
+html:has(.profile-contact:target, .update-row:target, [id^='work-']:target, .work-group:target),
 html:has(:focus-visible) {
   scroll-behavior: auto;
 }

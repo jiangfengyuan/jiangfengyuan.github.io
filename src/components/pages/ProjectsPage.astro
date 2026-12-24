@@ -1,42 +1,131 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Text from '../Text.astro';
+import Icon from '../Icon.astro';
 import ProjectCard from '../ProjectCard.astro';
-import { projects } from '../../data/content';
+import { workGroups } from '../../data/content';
+import { type Locale } from '../../i18n';
+import { t } from '../../locales';
+
+const locale = (Astro.currentLocale ?? 'zh') as Locale;
+const intro = {
+  zh: '我做的应用、游戏和这个网站，还有与 DHGT 伙伴一起记录的赛车故事。',
+  en: 'Apps and games I build, the site you’re reading, and motorsport stories I make with friends at DHGT.',
+};
 ---
 
-<Base title="作品 — Hayden" titleEn="Projects — Hayden" active="projects">
+<Base title="作品 — Hayden" titleEn="Projects — Hayden" description={intro} active="projects">
   <div class="container project-index">
     <header class="index-header">
       <h1>
         <Text text={{ zh: '作品目录', en: 'Project index' }} />
       </h1>
-      <p>
-        <Text
-          text={{
-            zh: '从本地优先的应用到浏览器游戏，也有与社团朋友一起做的赛车视觉。',
-            en: 'Native apps, a browser game, and motorsport stories made with friends at DHGT.',
-          }}
-        />
-      </p>
+      <div>
+        <p>
+          <Text text={intro} />
+        </p>
+        <nav aria-label={t({ zh: '按作品类型浏览', en: 'Browse projects by category' }, locale)}>
+          {workGroups.map((group) => (
+            <a href={'#' + group.id}>
+              <Text text={group.title} />
+              <Icon size={15} />
+            </a>
+          ))}
+        </nav>
+      </div>
     </header>
     <div class="index-entries">
-      {projects.map((project) => (
-        <ProjectCard project={project} inIndex />
+      {workGroups.map((group) => (
+        <section class="work-group" id={group.id} aria-labelledby={'group-' + group.id}>
+          <h2 id={'group-' + group.id} class="group-title">
+            <Text text={group.title} />
+          </h2>
+          <div class="work-pair">
+            {group.items.map((project) => (
+              <ProjectCard project={project} inIndex />
+            ))}
+          </div>
+        </section>
       ))}
     </div>
   </div>
 </Base>
 
 <style>
-  .index-entries {
-    padding-bottom: var(--section-space);
+  .project-index {
+    container: project-index / inline-size;
   }
-  .index-entries > :global(.folio-card) {
-    margin-top: clamp(1.5rem, 3vw, 3rem);
+  .index-header {
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-block-end: clamp(1.5rem, 3vw, 2.5rem);
   }
-  .index-entries > :global(.folio-card:not(:last-child)) {
-    border-bottom: 1px solid var(--line);
-    padding-bottom: clamp(1.5rem, 3vw, 3rem);
+  .index-header p {
+    max-width: 47ch;
+  }
+  .index-header nav,
+  .index-header a {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .index-header nav {
+    gap: 0 1.25rem;
+    margin-top: 0.65rem;
+  }
+  .index-header a {
+    gap: 0.35rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--ink);
+  }
+  .index-header a :global(svg) {
+    transform: rotate(90deg);
+    color: var(--accent);
+  }
+  .index-header a:hover {
+    color: var(--accent);
+  }
+  .work-group {
+    padding-block: 1.75rem clamp(2.5rem, 5vw, 4rem);
+  }
+  .work-group + .work-group {
+    border-block-start: 1px solid var(--line);
+  }
+  .group-title {
+    font: 500 clamp(1.55rem, 2.5vw, 2.15rem)/1.25 var(--font-editorial);
+    letter-spacing: var(--tracking-tight-zh);
+    margin-bottom: 1.4rem;
+    text-wrap: balance;
+  }
+  .work-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem var(--column-gap);
+  }
+  @container project-index (max-width: 48rem) {
+    .index-header {
+      grid-template-columns: minmax(0, 1fr);
+      padding-bottom: 1rem;
+    }
+    .index-header nav {
+      gap: 0 1rem;
+    }
+  }
+  @container project-index (max-width: 39rem) {
+    .work-pair {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+    .work-group {
+      padding-block: 1.5rem 2rem;
+    }
+    .group-title {
+      margin-bottom: 1rem;
+    }
+  }
+  :global(:root[data-segmented][data-compact-nav='true']) :is(.work-pair, .index-header) {
+    grid-template-columns: minmax(0, 1fr);
   }
 </style>

@@ -134,6 +134,7 @@
 .post-row-body {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .post-meta {
   display: flex;

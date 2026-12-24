@@ -1,0 +1,212 @@
+---
+import type { Project } from '../data/content';
+import { t } from '../locales';
+import type { Locale } from '../i18n';
+interface Props {
+  project: Project;
+  eager?: boolean;
+}
+const { project: p, eager = false } = Astro.props;
+const locale = (Astro.currentLocale ?? 'zh') as Locale;
+const [width, height] =
+  p.id === 'opennook' ? [1440, 297] : p.id === 'simulator' ? [1024, 1024] : [1200, 630];
+---
+
+<div class:list={['project-art', 'folio-image', 'art-' + p.id]} data-project-art>
+  {p.id === 'opennook' && (
+    <div class="notch-view" aria-hidden="true">
+      <svg viewBox="0 0 800 400" preserveAspectRatio="none" fill="currentColor">
+        <circle cx="550" cy="229" r="34" class="sun" />
+        <path
+          d="M0 220 130 258 186 252 240 271 312 261 344 256 374 262 413 253 482 270 543 261 565 265 622 244 674 251 754 215 800 216V400H0Z"
+          opacity=".24"
+        />
+        <path
+          d="M0 174 95 206 146 243 209 255 242 275 293 278 361 298 413 311 465 302 520 283 590 288 652 263 708 254 767 238 800 215V400H0Z"
+          opacity=".45"
+        />
+        <path
+          d="M0 225 65 248 138 255 184 282 218 289 291 318 356 323 483 350 560 378 609 400H0Z"
+          opacity=".82"
+        />
+        <path d="M258 400 312 381 378 368 440 340 511 322 545 310 581 309 670 279 723 273 800 251V400Z" />
+      </svg>
+    </div>
+  )}
+  {p.id === 'simulator' && (
+    <svg
+      class="city-plan"
+      viewBox="0 0 800 420"
+      aria-hidden="true"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <defs>
+        <pattern
+          id="city-blocks"
+          width="339"
+          height="306"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(-24)"
+        >
+          {Array.from({ length: 3 }, (_, row) => (
+            <g transform={'translate(0 ' + row * 102 + ')'}>
+              {Array.from({ length: 3 }, (_, col) => (
+                <g transform={'translate(' + col * 113 + ' 0)'}>
+                  <rect
+                    width="103"
+                    height="91"
+                    rx="5"
+                    fill="currentColor"
+                    opacity={(col + 2 * row) % 4 ? '.12' : '.25'}
+                  />
+                  <path
+                    d="M10 45V10H93V80H66V60M50 12V36H80M10 56H44V80H10Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="7"
+                    opacity=".18"
+                  />
+                </g>
+              ))}
+            </g>
+          ))}
+        </pattern>
+      </defs>
+      <rect width="800" height="420" fill="url(#city-blocks)" />
+      <path
+        d="M-52 6C112 17 150 92 147 195S212 336 310 341 533 278 591 323 669 432 849 428"
+        fill="none"
+        stroke="var(--river)"
+        stroke-width="52"
+      />
+      <path
+        d="M105 140 196 151M203 288 172 332M517 268 502 333M667 344 619 407"
+        fill="none"
+        stroke="var(--bridge)"
+        stroke-width="12"
+      />
+      <path
+        d="M-22 368 61 329 129 292 185 311 260 278 400 210 596 116 645 136 751 84 845 42"
+        fill="none"
+        stroke="var(--route)"
+        stroke-width="4"
+        stroke-linejoin="round"
+      />
+      {[
+        [61, 329],
+        [185, 311],
+        [596, 116],
+        [751, 84],
+      ].map(([cx, cy]) => (
+        <circle cx={cx} cy={cy} r="8" fill="var(--bridge)" stroke="var(--route)" stroke-width="4" />
+      ))}
+    </svg>
+  )}
+  <img
+    src={p.image}
+    alt={t(p.imageAlt, locale)}
+    width={width}
+    height={height}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</div>
+
+<style>
+  .project-art {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 1.92;
+    border-radius: var(--radius-lg);
+    display: grid;
+    place-items: center;
+    background: var(--soft);
+  }
+  .project-art img {
+    position: relative;
+    height: auto;
+  }
+  /* 两个项目的原图来自各自的公开仓库，封面背景只在本站使用。 */
+  .art-opennook {
+    --sky-left: #424156;
+    --sky-right: #816e80;
+    --glow: #ffdda6;
+    --ridge: #35344a;
+    background: linear-gradient(115deg, var(--sky-left), var(--sky-right));
+    align-items: start;
+  }
+  .art-opennook img {
+    width: 100%;
+    mask-image: linear-gradient(black 90%, transparent);
+  }
+  .notch-view {
+    position: absolute;
+    inset: 0;
+    color: var(--ridge);
+    background: radial-gradient(ellipse 90% 50% at 68% 73%, var(--glow), transparent 82%);
+  }
+  .notch-view svg,
+  .city-plan {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .sun {
+    fill: var(--glow);
+  }
+  .art-simulator {
+    --block: #246151;
+    --river: #8abcb4;
+    --route: #bd702d;
+    --bridge: #faf0d9;
+    background: var(--bridge);
+  }
+  .city-plan {
+    color: var(--block);
+  }
+  .art-simulator img {
+    width: 24%;
+    transform: rotate(-7deg);
+    filter: drop-shadow(0 9px 9px var(--device-shadow));
+  }
+  .art-website {
+    background: linear-gradient(140deg, var(--sheet-shade), var(--rose));
+  }
+  .art-website::before,
+  .art-website::after,
+  .art-website img {
+    width: 71%;
+    grid-area: 1 / 1;
+    aspect-ratio: 1200 / 630;
+    border-radius: 2px;
+    box-shadow: 2px 5px 15px var(--sheet-shadow);
+  }
+  .art-website::before,
+  .art-website::after {
+    content: '';
+    background: var(--accent);
+    transform: rotate(-9deg);
+  }
+  .art-website::after {
+    background: var(--sheet-light);
+    transform: rotate(-3deg);
+  }
+  .art-website img {
+    z-index: 1;
+    transform: rotate(4deg);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .project-art img {
+      transition: translate var(--motion-panel) var(--ease);
+    }
+    :global(.project-entry:hover) .art-opennook img {
+      translate: 0 3%;
+    }
+    :global(.project-entry:hover) :is(.art-simulator, .art-website) img {
+      translate: 0 -3%;
+    }
+  }
+</style>

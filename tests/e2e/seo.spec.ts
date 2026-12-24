@@ -2,6 +2,28 @@ import { club, mockClub, openClub, stories } from './dhgt-fixtures';
 import { test, expect } from '@playwright/test';
 
 const site = 'https://jiangfengyuan.github.io';
+
+test('the sitemap includes each bilingual work page and its canonical Pages URL', async ({
+  request,
+}) => {
+  const sitemap = await (await request.get('/sitemap-0.xml')).text();
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]));
+  for (const prefix of ['', '/en']) {
+    for (const path of [
+      '/projects/',
+      '/flash/',
+      '/republica/',
+      '/projects/opennook/',
+      '/projects/mimienterprise/',
+      '/projects/website/',
+    ]) {
+      const matches = urls.filter((url) => url.pathname === prefix + path);
+      expect(matches).toHaveLength(1);
+      if (process.env.GITHUB_REPOSITORY === 'jiangfengyuan/jiangfengyuan.github.io')
+        expect(matches[0].origin).toBe(site);
+    }
+  }
+});
 const pairs: Array<[string, string]> = [
   ['/', '/en/'],
   ['/blog/', '/en/blog/'],

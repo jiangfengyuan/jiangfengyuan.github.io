@@ -1,0 +1,187 @@
+---
+import Base from '../../layouts/Base.astro';
+import Text from '../Text.astro';
+import Icon from '../Icon.astro';
+import ProjectTrail from '../ProjectTrail.astro';
+import ProjectNotes from '../ProjectNotes.astro';
+import ProjectArtwork from '../ProjectArtwork.astro';
+import { projectNames } from '../../data/project-notes';
+import type { Project } from '../../data/content';
+import { linkFor, type Locale } from '../../i18n';
+import { t } from '../../locales';
+import '../../styles/product-features.css';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const locale = (Astro.currentLocale ?? 'zh') as Locale;
+const labels = projectNames[p.id];
+const action =
+  p.id === 'opennook'
+    ? { zh: '构建与运行', en: 'Build and run' }
+    : p.id === 'simulator'
+      ? { zh: '试玩手册', en: 'Play guide' }
+      : { zh: '访问首页', en: 'Visit homepage' };
+const chapter =
+  p.id === 'opennook'
+    ? { zh: '使用方式', en: 'Using OpenNook' }
+    : p.id === 'simulator'
+      ? { zh: '经营的一天', en: 'A day in business' }
+      : { zh: '本站设计', en: 'Site design' };
+---
+
+<Base
+  title={labels.zh + ' — ' + p.subtitle.zh}
+  titleEn={labels.en + ' — ' + p.subtitle.en}
+  description={p.description}
+  active="projects"
+>
+  <div class="container project-profile">
+    <section class="profile-lead" aria-labelledby="work-title">
+      <div class="project-intro">
+        <ProjectTrail project={p} />
+        <h1 id="work-title" class:list={{ long: p.id === 'simulator' }}>
+          {t(labels, locale)}
+        </h1>
+        <p class="profile-subtitle">
+          <Text text={p.subtitle} />
+        </p>
+        <p class="profile-summary">
+          <Text text={p.description} />
+        </p>
+        <div class="actions">
+          <a class="btn primary" {...linkFor(p.action, locale)}>
+            <Text text={action} />
+            <Icon name={p.id === 'website' ? 'arrow' : 'external'} />
+          </a>
+          <a class="btn" {...linkFor(p.github, locale)}>
+            GitHub <Icon name="external" />
+          </a>
+        </div>
+      </div>
+      <figure data-shared-media={p.id}>
+        <ProjectArtwork project={p} eager />
+        <figcaption>
+          <Text text={p.status} />
+          <span>{p.tags.join(' · ')}</span>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="section work-details" aria-labelledby="project-features">
+      <h2 id="project-features">
+        <Text text={chapter} />
+      </h2>
+      <div class="feature-grid" data-scroll-sequence data-scroll-key={'features-' + p.id}>
+        {p.features.map((feature, i) => (
+          <article class="feature" data-scroll-step>
+            <span class="feature-number" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3>
+              <Text text={feature.title} />
+            </h3>
+            <p>
+              <Text text={feature.body} />
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+    <ProjectNotes project={p} />
+  </div>
+</Base>
+
+<style>
+  .project-profile {
+    overflow-wrap: anywhere;
+  }
+  .profile-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+  .project-intro {
+    container: intro / inline-size;
+  }
+  .project-intro h1 {
+    margin-block: 1.5rem 0.24em;
+    font: 500 min(16cqi, var(--text-cover))/1.14 var(--font-editorial);
+    letter-spacing: var(--tracking-tight);
+  }
+  .project-intro h1.long {
+    font-size: min(13cqi, var(--text-page-hero));
+  }
+  .project-intro h1:lang(zh) {
+    letter-spacing: var(--tracking-tight-zh);
+  }
+  .profile-subtitle {
+    margin-block-end: 0.875rem;
+    font: 500 clamp(1.5rem, 2.3vw, 2.25rem)/1.35 var(--font-editorial);
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .profile-summary {
+    font-size: clamp(1rem, 1.25vw, 1.125rem);
+    line-height: var(--leading-normal);
+    max-width: 48ch;
+    text-wrap: pretty;
+    color: var(--muted);
+  }
+  .actions {
+    margin-top: 1.75rem;
+  }
+  .btn {
+    font-size: 0.9375rem;
+  }
+  .profile-lead figcaption {
+    margin-top: 0.875rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: var(--text-kicker);
+  }
+  .work-details {
+    padding-block-start: 1rem;
+  }
+  .work-details h2 {
+    font: 500 clamp(1.75rem, 3vw, 2.5rem)/1.3 var(--font-editorial);
+    letter-spacing: var(--tracking-tight-zh);
+    margin-bottom: 1.5rem;
+  }
+  .feature-number {
+    margin-bottom: 1rem;
+  }
+  @media (max-width: 50rem) {
+    .profile-lead {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .profile-lead figure {
+      margin: 0;
+    }
+    .profile-summary {
+      max-width: 60ch;
+    }
+    .project-intro h1 {
+      margin-block-start: 1.1rem;
+    }
+    .btn {
+      padding-inline: 1rem;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+    }
+  }
+  @container intro (max-width: 19rem) {
+    .btn {
+      padding-inline: 0.85rem;
+      min-width: 0;
+    }
+    .actions {
+      gap: 0.5rem;
+    }
+  }
+</style>

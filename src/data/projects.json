@@ -69,6 +69,55 @@
     ]
   },
   {
+    "id": "opennook",
+    "name": "OpenNook",
+    "subtitle": {
+      "zh": "把常用工具放在 Mac 屏幕顶端",
+      "en": "A workspace at the top of your Mac"
+    },
+    "category": { "zh": "Mac 桌面工具", "en": "Mac utility" },
+    "description": {
+      "zh": "把文件拖到刘海处暂存，切到另一个应用后再拖出来。同一个工作区还能控制播放、查看日历和开始专注计时。",
+      "en": "Drop a file at the notch, switch apps and drag it back out. The same workspace holds playback controls, your calendar and a focus timer."
+    },
+    "status": { "zh": "开发中", "en": "In development" },
+    "tags": ["macOS 14.6+", "Apple silicon", "Swift"],
+    "href": "/projects/opennook/",
+    "github": "https://github.com/jiangfengyuan/OpenNook",
+    "action": "https://github.com/jiangfengyuan/OpenNook#构建与运行",
+    "image": "/assets/projects/opennook.png",
+    "imageAlt": {
+      "zh": "OpenNook 的五页导航与首页工作区，包含播放控制、系统用量、专注计时和待办",
+      "en": "OpenNook with five workspace tabs, playback controls, system usage, a focus timer and tasks"
+    },
+    "accent": "lavender",
+    "source": "90ff6c4",
+    "sourceDate": "2026-11-22",
+    "features": [
+      {
+        "title": { "zh": "在应用之间递文件", "en": "Move files between apps" },
+        "body": {
+          "zh": "把 Finder 里的文件拖入托盘，稍后拖到目标应用，或通过隔空投送分享。托盘保留原文件的引用。",
+          "en": "Drag files from Finder to the tray, then into another app or share them with AirDrop. The tray keeps a reference to the original."
+        }
+      },
+      {
+        "title": { "zh": "按习惯布置工作区", "en": "Arrange your workspace" },
+        "body": {
+          "zh": "在首页放上计时器和待办，或切换到日历、音乐、托盘和智能体。右键即可编辑组件的位置。",
+          "en": "Keep a timer and tasks on your home panel, or switch to Calendar, Music, Tray or Agents. Right-click to rearrange widgets."
+        }
+      },
+      {
+        "title": { "zh": "换一块屏幕也能用", "en": "Use an external display" },
+        "body": {
+          "zh": "在外接显示器和没有刘海的屏幕上，工作区收在顶部的胶囊里。按 Control + Option + 空格展开，按 Esc 收起。",
+          "en": "On a display without a notch, the workspace folds into a small bar at the top. Press Control + Option + Space to open it and Esc to close."
+        }
+      }
+    ]
+  },
+  {
     "id": "republica",
     "name": "Cloud Republic",
     "subtitle": {
@@ -132,6 +181,95 @@
         "body": {
           "zh": "三档难度与沙盒，中英双语与三套主题。支持离线运行、本地存档和确定性重放；主分支已完成 TypeScript 迁移。",
           "en": "Three difficulties and a sandbox, Chinese/English and three themes. Offline play, local saves and deterministic replay, with the TypeScript migration completed."
+        }
+      }
+    ]
+  },
+  {
+    "id": "simulator",
+    "name": "MimiEnterprise",
+    "subtitle": {
+      "zh": "从广州的一家小店开始经营",
+      "en": "Start with a small shop in Guangzhou"
+    },
+    "category": { "zh": "企业经营模拟", "en": "Business simulation" },
+    "description": {
+      "zh": "第一天要进多少货？给客户报什么价？从街边小店的第一笔订单开始，安排交付、回款和员工，再决定何时去另一座城市开店。",
+      "en": "How much stock should you buy? What price will your first customer accept? Fill orders, collect payments and hire staff before opening a second shop in another city."
+    },
+    "status": { "zh": "开发预览", "en": "Development preview" },
+    "tags": ["Windows", "macOS", "C++"],
+    "href": "/projects/mimienterprise/",
+    "github": "https://github.com/jiangfengyuan/Simulator",
+    "action": "https://github.com/jiangfengyuan/Simulator/blob/main/docs/world-guide.md",
+    "image": "/assets/projects/mimienterprise.svg",
+    "imageAlt": { "zh": "MimiEnterprise 的绿金色 M 字标", "en": "The green and gold MimiEnterprise monogram" },
+    "accent": "sage",
+    "source": "c46af1a",
+    "sourceDate": "2026-12-20",
+    "features": [
+      {
+        "title": { "zh": "先把今天的订单做完", "en": "Fill your first order" },
+        "body": {
+          "zh": "跟着「广州商店首日」练习进货、接待和交付。每天晚上八点结账，届时就知道一天的买卖还剩多少现金。",
+          "en": "Learn to buy stock, greet customers and deliver orders in the Guangzhou shop tutorial. Check your cash balance when the books close at 8 pm."
+        }
+      },
+      {
+        "title": { "zh": "选择行业与起始年份", "en": "Choose a trade and an era" },
+        "body": {
+          "zh": "在六个起始年份和 22 类行业中选择。地点、年代和贸易条件决定了哪些生意可以开张。",
+          "en": "Pick from six starting years and 22 industries. Location, date and trading conditions determine which businesses can open."
+        }
+      },
+      {
+        "title": { "zh": "把日常工作交给团队", "en": "Delegate as you grow" },
+        "body": {
+          "zh": "安排岗位和预算，比较几套报价，再决定扩大经营还是先收回欠款。可以自由经营，也可以挑战 26 周的期限。",
+          "en": "Set budgets, compare offers and decide whether to expand or collect outstanding invoices first. Play freely or take on a 26-week challenge."
+        }
+      }
+    ]
+  },
+  {
+    "id": "website",
+    "name": "Hayden",
+    "subtitle": { "zh": "写作和作品共用一张纸", "en": "A home for my work and writing" },
+    "category": { "zh": "个人网站", "en": "Personal website" },
+    "description": {
+      "zh": "这里收着我写的文章、做过的应用和游戏。作品页介绍它们能做什么，动态页记录它们一路怎样变化。",
+      "en": "This is where I keep my essays, apps and games. Project pages introduce each piece. Dated notes trace how it changed."
+    },
+    "status": { "zh": "已上线", "en": "Live" },
+    "tags": ["Astro", "TypeScript", "GitHub Pages"],
+    "href": "/projects/website/",
+    "github": "https://github.com/jiangfengyuan/jiangfengyuan.github.io",
+    "action": "/",
+    "image": "/assets/social/index.png",
+    "imageAlt": { "zh": "Hayden 官网的纸白色双语封面和字标", "en": "The bilingual Hayden site cover on warm white paper" },
+    "accent": "rose",
+    "source": "abf8c82",
+    "sourceDate": "2026-12-24",
+    "features": [
+      {
+        "title": { "zh": "切换语言，接着读", "en": "Keep your place" },
+        "body": {
+          "zh": "中英文页面有各自的地址。切换语言时，文章章节、项目筛选和当前阅读位置会一起保留。",
+          "en": "Chinese and English pages have separate addresses. Switch languages and keep your chapter, project filter and reading position."
+        }
+      },
+      {
+        "title": { "zh": "从封面走进作品", "en": "From cover to project" },
+        "body": {
+          "zh": "打开 Flash 时，封面上的手机移到产品页，返回时纸页重新合拢。开启「减少动态效果」即可直接切换。",
+          "en": "Open Flash and the phone moves from the cover to the product page. The sheets fold back on return. Reduced motion skips the transition."
+        }
+      },
+      {
+        "title": { "zh": "回看每次变化", "en": "Follow the changes" },
+        "body": {
+          "zh": "每六小时检查五个公开仓库，用中英文模板整理重要进展。每条自动收录的动态都链接到 GitHub 原始记录。",
+          "en": "Every six hours the site checks five public repositories. Bilingual templates describe milestones and link each automatic note to its source on GitHub."
         }
       }
     ]

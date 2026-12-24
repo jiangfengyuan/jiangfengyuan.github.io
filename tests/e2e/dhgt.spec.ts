@@ -12,10 +12,12 @@ test('DHGT cards elsewhere use the design, while the rest of the page does not',
   page,
 }) => {
   await page.goto('/en/projects/');
+  await expect(page.locator('.work-group > h2')).toHaveCount(3);
+  await expect(page.locator('.work-group .project-card h3.folio-title')).toHaveCount(6);
   const fonts = await page.evaluate(() => ({
-    card: getComputedStyle(document.querySelector('.project-card[data-brand="dhgt"] h2')!)
+    card: getComputedStyle(document.querySelector('.project-card[data-brand="dhgt"] h3')!)
       .fontFamily,
-    other: getComputedStyle(document.querySelector('.project-card:not([data-brand]) h2')!)
+    other: getComputedStyle(document.querySelector('.project-card:not([data-brand]) h3')!)
       .fontFamily,
     body: getComputedStyle(document.body).backgroundColor,
   }));

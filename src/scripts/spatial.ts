@@ -9,6 +9,9 @@ interface Segment {
 export function initSpatial(signal: AbortSignal) {
   const root = document.documentElement;
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  // 字标和工具按钮宽度固定，五个栏目按根字号缩放。放大文字时提前启用折叠菜单。
+  const navWidth = () => Math.max(760, 320 + 27 * parseFloat(getComputedStyle(root).fontSize));
+  let compactAt = navWidth();
   let geometryFrame = 0;
   const set = (key: string, value: string) => {
     if (root.style.getPropertyValue(key) !== value) root.style.setProperty(key, value);
@@ -36,7 +39,7 @@ export function initSpatial(signal: AbortSignal) {
     set('--segment-width', (lane?.width || innerWidth) + 'px');
     set('--segment-top', (lane?.y || 0) + 'px');
     set('--segment-height', (lane?.height || innerHeight) + 'px');
-    const compact = String((lane?.width || innerWidth) <= 760);
+    const compact = String((lane?.width || innerWidth) <= compactAt);
     if (root.dataset.compactNav !== compact) {
       root.dataset.compactNav = compact;
       document.dispatchEvent(new Event('site:viewport'));
@@ -51,6 +54,14 @@ export function initSpatial(signal: AbortSignal) {
       });
   };
   addEventListener('resize', queueGeometry, { passive: true, signal });
+  const sizeObserver = new ResizeObserver(() => {
+    const width = navWidth();
+    if (width === compactAt) return;
+    compactAt = width;
+    queueGeometry();
+  });
+  sizeObserver.observe(root);
+  signal.addEventListener('abort', () => sizeObserver.disconnect());
   window.visualViewport?.addEventListener('resize', queueGeometry, { passive: true, signal });
   window.visualViewport?.addEventListener('scroll', queueGeometry, { passive: true, signal });
   signal.addEventListener('abort', () => cancelAnimationFrame(geometryFrame));

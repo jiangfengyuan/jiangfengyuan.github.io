@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { latestByProject, mergeNotes } from '../src/data/project-notes.ts';
-import { updatesSchema } from '../src/data/schemas.ts';
+import { projectsSchema, updatesSchema } from '../src/data/schemas.ts';
+import catalog from '../src/data/projects.json' with { type: 'json' };
 import snapshot from '../src/data/github-updates.json' with { type: 'json' };
 import manual from '../src/data/updates.json' with { type: 'json' };
 import { calendarDay, owner, projects, projectURL } from '../scripts/updates/sources.mjs';
@@ -26,6 +27,21 @@ const release = (tag, overrides = {}) => ({
   prerelease: false,
   draft: false,
   ...overrides,
+});
+
+test('every tracked repository has one bilingual work page and a matched GitHub link', () => {
+  const works = projectsSchema.parse(catalog);
+  assert.equal(new Set(works.map((work) => work.href)).size, works.length);
+  const linked = works.filter((work) => work.github);
+  assert.deepEqual(linked.map((work) => work.id).sort(), [...keys].sort());
+  for (const work of linked) {
+    assert.equal(work.github, projectURL(work.id));
+    assert.ok(work.action);
+    assert.equal(work.features.length, 3);
+    assert.match(work.href, /^\/(?:flash|republica|projects\/[a-z0-9-]+)\/$/);
+  }
+  assert.throws(() => projectsSchema.parse([...catalog.slice(1), catalog[1]]));
+  assert.equal(works.find((work) => work.id === 'dhgt').href, '/dhgt/');
 });
 
 test('the archive contains sourced bilingual milestones from each history, including the old site', () => {
@@ -98,6 +114,13 @@ test('bilingual templates require clear evidence and do not expose original text
   assert.equal(classify('republica', '新增对局回放').title.en, 'Game replays');
   assert.equal(classify('opennook', 'feat: add clipboard history').title.zh, '剪贴板历史');
   assert.equal(classify('simulator', '新增剧本编辑器').title.en, 'Scenario editor');
+  const catalogChange = 'feat: add GitHub project catalog and restore paper return transitions';
+  const note = classify('website', catalogChange);
+  assert.equal(note.kind, 'progress');
+  assert.match(note.body.zh, /OpenNook、MimiEnterprise/);
+  assert.match(note.body.en, /Return home from Flash/);
+  assert.equal(classify('website', 'docs: ' + catalogChange), undefined);
+  assert.notEqual(classify('flash', catalogChange)?.title?.en, note.title.en);
   assert.equal(
     classify('website', 'feat: add bilingual GitHub project updates and history').kind,
     'progress',

@@ -1,0 +1,7 @@
+---
+import ProjectPage from '../../components/pages/ProjectPage.astro';
+import { projectPaths } from '../../data/content';
+export const getStaticPaths = () => projectPaths();
+---
+
+<ProjectPage project={Astro.props.project} />

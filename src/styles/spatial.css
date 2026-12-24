@@ -241,6 +241,12 @@
 :root[data-motion='project']::view-transition-old(page-content) {
   animation-duration: var(--motion-press);
 }
+:root[data-direction='back']::view-transition-old(page-content) {
+  animation: page-in 200ms ease-in reverse both;
+}
+:root[data-motion='project'][data-direction='back']::view-transition-new(page-content) {
+  animation-name: page-back;
+}
 @keyframes project-copy-in {
   from,
   26% {

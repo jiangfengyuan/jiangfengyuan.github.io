@@ -1,10 +1,12 @@
 ---
 import Text from './Text.astro';
 import Icon from './Icon.astro';
+import ProjectArtwork from './ProjectArtwork.astro';
 import { Picture } from 'astro:assets';
 import type { projects } from '../data/content';
 import { linkFor, type Locale } from '../i18n';
 import { t } from '../locales';
+import { projectNames } from '../data/project-notes';
 import club from '../data/dhgt.json';
 import republicaCover from '../assets/republica/start-screen.png';
 import '../styles/dhgt-brand.css';
@@ -15,11 +17,13 @@ interface Props {
 }
 const { project: p, inIndex = false } = Astro.props;
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
-const Heading = inIndex ? 'h2' : 'h3';
+const label = p.id === 'website' ? t(projectNames.website, locale) : p.name;
+const illustrated = p.href.startsWith('/projects/');
 const poster = club.gallery.find((item) => item.image === 'intro')!;
 ---
 
 <article
+  id={'work-' + p.id}
   class:list={['project-card', 'folio-card', { 'in-index': inIndex }]}
   data-brand={p.id === 'dhgt' ? 'dhgt' : undefined}
   data-scroll-sequence={inIndex ? '' : undefined}
@@ -31,44 +35,53 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     data-shared-link={p.id === 'dhgt' ? undefined : p.id}
     aria-labelledby={'title-' + p.id}
   >
-    <div class:list={['project-media', 'folio-image', 'art-' + p.id]} data-scroll-step={inIndex ? '' : undefined}>
-      {p.id === 'flash' ? (
-        <img
-          src={p.image}
-          alt={t(p.imageAlt, locale)}
-          width="540"
-          height="1200"
-          loading={inIndex ? 'eager' : 'lazy'}
-          decoding="async"
-        />
-      ) : p.id === 'republica' ? (
-        <Picture
-          src={republicaCover}
-          alt={t(p.imageAlt, locale)}
-          widths={[480, 720, 960]}
-          sizes="(max-width: 600px) 90vw, (max-width: 850px) 45vw, 460px"
-          formats={['avif', 'webp']}
-          fallbackFormat="webp"
-          loading="lazy"
-          decoding="async"
-        />
-      ) : (
-        <img
-          src={'/assets/dhgt/gallery/' + poster.image + '.webp'}
-          alt={t(poster.alt, locale)}
-          width={poster.width}
-          height={poster.height}
-          loading="lazy"
-          decoding="async"
-        />
-      )}
-    </div>
+    {illustrated ? (
+      <div class="work-image" data-scroll-step={inIndex ? '' : undefined}>
+        <ProjectArtwork project={p} eager={inIndex && p.id === 'opennook'} />
+      </div>
+    ) : (
+      <div
+        class:list={['project-media', 'folio-image', 'art-' + p.id]}
+        data-scroll-step={inIndex ? '' : undefined}
+      >
+        {p.id === 'flash' ? (
+          <img
+            src={p.image}
+            alt={t(p.imageAlt, locale)}
+            width="540"
+            height="1200"
+            loading={inIndex ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        ) : p.id === 'republica' ? (
+          <Picture
+            src={republicaCover}
+            alt={t(p.imageAlt, locale)}
+            widths={[480, 720, 960]}
+            sizes="(max-width: 600px) 90vw, (max-width: 850px) 45vw, 460px"
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <img
+            src={'/assets/dhgt/gallery/' + poster.image + '.webp'}
+            alt={t(poster.alt, locale)}
+            width={poster.width}
+            height={poster.height}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+      </div>
+    )}
     <div class="project-entry-copy" data-scroll-step={inIndex ? '' : undefined}>
       <p class="folio-category">{p.id === 'dhgt' ? p.category.en : t(p.category, locale)}</p>
-      <Heading class="folio-title" id={'title-' + p.id}>
-        {p.name}
-        <Icon size={24} />
-      </Heading>
+      <h3 class="folio-title" id={'title-' + p.id}>
+        {label}
+        <Icon name={p.id === 'dhgt' ? 'external' : 'arrow'} size={24} />
+      </h3>
       <p class="folio-description">
         <Text text={inIndex ? p.description : p.subtitle} />
       </p>
@@ -82,6 +95,20 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
       )}
     </div>
   </a>
+  {inIndex && p.github && (
+    <div class="work-actions">
+      <a
+        {...linkFor('/updates/?project=' + p.id, locale)}
+        aria-label={label + ' · ' + t({ zh: '项目动态', en: 'Project notes' }, locale)}
+      >
+        <Text text={{ zh: '项目动态', en: 'Project notes' }} />
+        <Icon size={15} />
+      </a>
+      <a {...linkFor(p.github, locale)} aria-label={label + ' · GitHub'}>
+        GitHub <Icon name="external" size={15} />
+      </a>
+    </div>
+  )}
 </article>
 
 <style>
@@ -96,9 +123,9 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
   }
   .project-entry {
     display: grid;
-    height: 100%;
     color: inherit;
     align-content: start;
+    min-width: 0;
   }
   .folio-image {
     display: flex;
@@ -151,7 +178,9 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     transform: rotate(-22deg);
     transform-origin: 48% 83%;
     background: var(--sheet-edge);
-    box-shadow: 4px 8px 16px var(--sheet-shadow), var(--glass-inner);
+    box-shadow:
+      4px 8px 16px var(--sheet-shadow),
+      var(--glass-inner);
   }
   .art-flash::after {
     inset-block-start: 16%;
@@ -169,6 +198,7 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
   .project-entry-copy {
     padding: 1.1rem 0 0.25rem;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .folio-category {
     font: 500 var(--text-kicker)/1.6 var(--font);
@@ -213,8 +243,13 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     }
   }
   @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-    .project-entry .folio-image { transition: scale 160ms var(--ease); }
-    .project-entry:active .folio-image { scale: .985; transition-duration: 90ms; }
+    .project-entry .folio-image {
+      transition: scale 160ms var(--ease);
+    }
+    .project-entry:active .folio-image {
+      scale: 0.985;
+      transition-duration: 90ms;
+    }
   }
   .folio-description {
     font-size: 0.9375rem;
@@ -242,18 +277,46 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     color: var(--dhgt-neon-cyan-bi);
   }
   .in-index .project-entry {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.55fr);
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .in-index {
+    display: flex;
+    flex-direction: column;
+  }
+  .work-actions {
+    display: flex;
+    gap: 0 1.5rem;
+    flex-wrap: wrap;
+    padding-top: 0.25rem;
+  }
+  .work-actions a {
+    color: var(--ink);
+    display: inline-flex;
     align-items: center;
-    gap: clamp(1.25rem, 5vw, 5rem);
+    gap: 0.375rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .work-actions a:hover {
+    color: var(--accent);
+  }
+  .work-actions a :global(svg) {
+    color: var(--accent);
+  }
+  .work-image {
+    min-width: 0;
+    width: 100%;
   }
   .in-index .folio-image {
     width: 100%;
   }
   .in-index .project-entry-copy {
-    padding: 1rem 0;
+    padding: 1.25rem 0 0;
   }
   .in-index .folio-title {
-    font-size: clamp(2rem, 3.8vw, 3.65rem);
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
   }
   .in-index .folio-description {
     max-width: 54ch;
@@ -262,7 +325,7 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     display: flex;
     gap: 0.25rem 1rem;
     flex-wrap: wrap;
-    margin-top: 1.25rem;
+    margin-top: 0.9rem;
     color: var(--muted);
     font-size: 0.8125rem;
   }
@@ -270,19 +333,14 @@ const poster = club.gallery.find((item) => item.image === 'intro')!;
     margin: 0;
   }
   .in-index[data-brand='dhgt'] .project-entry-copy {
-    padding: 1.25rem 2rem 1.25rem 0;
+    padding: 1.25rem 1.5rem 1.5rem;
   }
-  @media (max-width: 650px) {
-    .in-index .project-entry {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-    }
-    .in-index[data-brand='dhgt'] .project-entry-copy {
-      padding: 1.25rem;
-    }
+  .folio-card[data-brand='dhgt'] {
+    border-radius: var(--radius-lg);
+    overflow: clip;
   }
-  :global(:root[data-segmented][data-compact-nav='true']) .in-index .project-entry {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+  .folio-card[data-brand='dhgt']:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: 4px;
   }
 </style>

@@ -3,6 +3,21 @@ import { localized } from './i18n';
 import { hapticSuccess } from './haptics';
 
 export function initDetails(signal: AbortSignal) {
+  // 首页进入作品时，给访客一个明确的原路返回入口。直达或无脚本时回到作品目录。
+  const trail = document.querySelector<HTMLAnchorElement>('[data-project-return]');
+  const origin = history.state?.portfolioProjectOrigin;
+  if (
+    trail &&
+    trail.dataset.homeTarget &&
+    origin?.detail === location.pathname &&
+    origin.key === trail.dataset.projectReturn &&
+    ['/', '/en/'].includes(origin.listing)
+  ) {
+    trail.setAttribute('href', trail.dataset.homeTarget);
+    const label = trail.querySelector('span');
+    if (label) label.textContent = localized('返回首页', 'Back home');
+  }
+
   document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((button) => {
     button.hidden = false;
     const feedback = button

@@ -2,10 +2,13 @@
 import Base from '../../layouts/Base.astro';
 import Text from '../Text.astro';
 import UpdateList from '../UpdateList.astro';
-import { updates } from '../../data/content';
+import Icon from '../Icon.astro';
+import { updates, projects } from '../../data/content';
+import { linkFor, type Locale } from '../../i18n';
 import { projectNames } from '../../data/project-notes';
 import '../../styles/archive-index.css';
 const filters = Object.entries({ all: { zh: '全部', en: 'All' }, ...projectNames });
+const locale = (Astro.currentLocale ?? 'zh') as Locale;
 ---
 
 <Base
@@ -40,6 +43,16 @@ const filters = Object.entries({ all: { zh: '全部', en: 'All' }, ...projectNam
             <button data-filter-project={id} aria-pressed={id === 'all'}>
               <Text text={t} />
             </button>
+          ))}
+        </div>
+        <div class="archive-project-links">
+          <a class="text-link" data-archive-project="all" {...linkFor('/projects/', locale)}>
+            <Text text={{ zh: '浏览作品目录', en: 'Browse projects' }} /><Icon size={16} />
+          </a>
+          {projects.map((project) => (
+            <a class="text-link" data-archive-project={project.id} {...linkFor(project.href, locale)} hidden>
+              <Text text={projectNames[project.id]} /><Icon name={project.id === 'dhgt' ? 'external' : 'arrow'} size={16} />
+            </a>
           ))}
         </div>
       </div>

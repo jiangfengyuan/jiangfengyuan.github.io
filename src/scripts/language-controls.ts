@@ -1,4 +1,24 @@
+import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { pathForLocale, type Locale } from '../i18n';
+
+function syncLanguageHint(doc: Document) {
+  const hint = doc.querySelector<HTMLElement>('[data-lang-hint]');
+  if (!hint) return;
+  let dismissed = false;
+  try {
+    dismissed = localStorage.getItem('site-lang-hint') === 'dismissed';
+  } catch {}
+  const prefersChinese = (navigator.languages || [navigator.language]).some((l) =>
+    /^zh\b/i.test(l),
+  );
+  hint.hidden = dismissed || prefersChinese;
+  return hint;
+}
+
+// 在浏览器恢复滚动位置、截取新页面之前给语言提示留出空间，避免返回时卡片跳动。
+document.addEventListener('astro:before-swap', (event) => {
+  syncLanguageHint((event as TransitionBeforeSwapEvent).newDocument);
+});
 
 export function initLanguageControls(signal: AbortSignal) {
   // The server-rendered language link only knows the pathname (query/hash are
@@ -39,16 +59,8 @@ export function initLanguageControls(signal: AbortSignal) {
   }
 
   // Suggest the English site to visitors whose browser prefers no Chinese, until they dismiss it.
-  const hint = document.querySelector<HTMLElement>('[data-lang-hint]');
+  const hint = syncLanguageHint(document);
   if (hint) {
-    let dismissed = false;
-    try {
-      dismissed = localStorage.getItem('site-lang-hint') === 'dismissed';
-    } catch {}
-    const prefersChinese = (navigator.languages || [navigator.language]).some((l) =>
-      /^zh\b/i.test(l),
-    );
-    hint.hidden = dismissed || prefersChinese;
     const hintLink = hint.querySelector<HTMLAnchorElement>('[data-lang-hint-link]');
     if (hintLink)
       hintLink.href = pathForLocale(location.pathname + location.search + location.hash, 'en');

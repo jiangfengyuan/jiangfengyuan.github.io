@@ -200,6 +200,17 @@ export function classify(project, text) {
     return;
   if (
     project === 'website' &&
+    /^feat: add GitHub project catalog and restore paper return transitions$/i.test(title)
+  ) {
+    return headline(
+      '作品目录新增三个项目',
+      'Three additions to the project index',
+      'OpenNook、MimiEnterprise 和本站都有了中英文介绍。从 Flash 返回首页时，封面会重新合拢。',
+      'OpenNook, MimiEnterprise and this site now have pages in both languages. Return home from Flash to see the cover fold back into place.',
+    );
+  }
+  if (
+    project === 'website' &&
     /^feat: add bilingual GitHub project updates and history$/i.test(title)
   ) {
     return headline(
