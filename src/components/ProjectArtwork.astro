@@ -119,6 +119,8 @@ const [width, height] =
     overflow: hidden;
     width: 100%;
     aspect-ratio: 1.92;
+    /* 固定画幅先预留空间，远离视口的插画无需跟着整页重新绘制。 */
+    content-visibility: auto;
     border-radius: var(--radius-lg);
     display: grid;
     place-items: center;

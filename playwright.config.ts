@@ -5,6 +5,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4330',
     headless: true,
+    screenshot: 'only-on-failure',
   },
   webServer: {
     command: 'node scripts/serve.mjs',
@@ -18,6 +19,8 @@ export default defineConfig({
     },
     {
       name: 'webkit',
+      // Linux 跑 WebKit 时由 CPU 合成转场快照，避免两次全屏合成互相阻塞。
+      workers: process.env.GITHUB_ACTIONS ? 1 : undefined,
       testMatch: /(?:spatial|navigation)\.spec\.ts$/,
       use: { browserName: 'webkit' },
     },

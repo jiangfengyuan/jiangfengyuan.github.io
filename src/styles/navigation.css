@@ -130,6 +130,24 @@
   visibility: visible;
   pointer-events: auto;
 }
+/* 切页前菜单已经关闭，避免将淡出的整屏模糊一并拍进旧页。 */
+:root[data-astro-transition] .nav-backdrop:not([data-open]) {
+  transition: none;
+  visibility: hidden;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-astro-transition]
+  .site-header:not([data-navigation-open])
+  :is(.nav-shell, .nav-dropdown) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) {
+  :root[data-astro-transition] .site-header:not([data-navigation-open]) .nav-shell {
+    background: var(--nav-bg-scrolled);
+  }
+}
 .nav-dropdown {
   position: absolute;
   top: calc(100% - 1px);

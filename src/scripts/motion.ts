@@ -162,6 +162,7 @@ interface PageNavigation {
   recordOrigin: boolean;
   returning: boolean;
   restoreOrigin: boolean;
+  backToTop: boolean;
   returnScroll?: number;
   language: boolean;
   chapter?: string;
@@ -395,8 +396,6 @@ document.addEventListener('astro:before-preparation', (e) => {
     !language &&
     !!event.to.hash &&
     (listing === '/updates/' || (leavingProject && event.to.hash === '#work-' + mediaKey));
-  // 通过字标、菜单或返回链接主动打开首页时，固定在页首。历史回退保留原位置。
-  const backToTop = leavingProject && !traversing && !event.to.hash;
   let chapter = anchoredEntry ? event.to.hash.slice(1) : undefined;
   // 读者仍停在刚点过的章节时，优先对齐译文标题。已继续阅读时沿用进度。
   if (language && !traversing && event.from.hash) {
@@ -415,6 +414,7 @@ document.addEventListener('astro:before-preparation', (e) => {
     project,
     returning,
     restoreOrigin,
+    backToTop: leavingProject && !traversing && !event.to.hash,
     returnScroll:
       restoreOrigin && typeof history.state?.scrollY === 'number'
         ? history.state.scrollY
@@ -425,12 +425,11 @@ document.addEventListener('astro:before-preparation', (e) => {
     readingNote: language && !traversing && !chapter ? currentNote() : undefined,
     swapped: false,
     layers: [],
-    readingProgress:
-      anchoredEntry || backToTop
-        ? 0
-        : language && !traversing
-          ? scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
-          : undefined,
+    readingProgress: anchoredEntry
+      ? 0
+      : language && !traversing
+        ? scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
+        : undefined,
   };
   pageNavigation = navigation;
   if (pageMotionAvailable()) {
@@ -477,10 +476,29 @@ document.addEventListener('astro:before-swap', (e) => {
       root.dataset.paper = navigation.returning ? 'crop' : 'expand';
   }
   navigation.transition = event.viewTransition;
-  event.viewTransition.finished.then(
-    () => clearPageVisual(navigation),
-    () => clearPageVisual(navigation),
-  );
+  // Astro 在换页时已滚到页首。菜单收起或焦点恢复后，再校准一次。
+  // 不在 page-load 时重置位置，读者可能已在第一帧开始滚动。
+  const pinStart = navigation.backToTop ? new AbortController() : undefined;
+  if (pinStart) {
+    const release = () => pinStart.abort();
+    const options = { signal: pinStart.signal, passive: true, capture: true };
+    for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown'])
+      window.addEventListener(type, release, options);
+  }
+  const finish = () => {
+    if (
+      pinStart &&
+      !pinStart.signal.aborted &&
+      navigation.swapped &&
+      navigation.transition === event.viewTransition &&
+      pageNavigation === navigation &&
+      scrollY !== 0
+    )
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    pinStart?.abort();
+    clearPageVisual(navigation);
+  };
+  event.viewTransition.finished.then(finish, finish);
 });
 
 function restoreReadingProgress(ratio: number, { chapter, readingNote }: PageNavigation) {
