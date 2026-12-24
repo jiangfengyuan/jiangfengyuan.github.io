@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { club } from './dhgt-fixtures';
+import { club, mockArticleImages } from './dhgt-fixtures';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 // Chinese originals; each has an English translation served at /en/blog/<same id>/.
@@ -10,12 +10,7 @@ const ids = fs
 const articleRoutes = ids.flatMap((id) => ['/blog/' + id + '/', '/en/blog/' + id + '/']);
 test('articles reflow, maintain image proportions and theme contrast', async ({ page }) => {
   test.setTimeout(360_000);
-  await page.route('https://mmbiz.qpic.cn/**', (route) =>
-    route.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="gray"/></svg>',
-    }),
-  );
+  await mockArticleImages(page, 1600, 900);
   for (const id of articleRoutes) {
     const response = await page.goto(id);
     expect(response?.status()).toBe(200);
@@ -99,6 +94,7 @@ test('static directory anchors and source timestamps work without scripts', asyn
     viewport: { width: 1440, height: 950 },
   });
   const page = await context.newPage();
+  await mockArticleImages(page);
   for (const id of ids) {
     await page.goto('http://127.0.0.1:4330/blog/' + id + '/');
     const headings = await page.locator('.article-content h2,.article-content h3').count();

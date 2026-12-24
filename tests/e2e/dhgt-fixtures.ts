@@ -21,6 +21,15 @@ export const mockClub = (context: BrowserContext) =>
     route.fulfill({ contentType: 'text/html', body: '<title>DHGT</title><main>DHGT</main>' }),
   );
 
+// 禁用脚本后，浏览器会等待外链图片加载。每个新页面都要单独注册图片响应。
+export const mockArticleImages = (page: Page, width = 800, height = 600) =>
+  page.route('https://mmbiz.qpic.cn/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="gray"/></svg>`,
+    }),
+  );
+
 export async function openClub(page: Page, link: Locator, target: string) {
   const origin = page.url();
   await expect(link).toHaveAttribute('target', '_blank');

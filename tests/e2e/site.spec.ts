@@ -1,4 +1,4 @@
-import { club, mockClub, openLocalStory } from './dhgt-fixtures';
+import { club, mockArticleImages, mockClub, openLocalStory } from './dhgt-fixtures';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import manual from '../../src/data/updates.json' with { type: 'json' };
@@ -123,6 +123,7 @@ test('old article links and content without scripts', async ({ page, browser }) 
     viewport: { width: 390, height: 900 },
   });
   const nojs = await context.newPage();
+  await mockArticleImages(nojs);
   await nojs.goto('/');
   await expect(nojs.locator('#site-nav a').first()).toBeVisible();
   await nojs.goto('/blog/20260926-S5g3_V/');
@@ -143,12 +144,7 @@ test('old article links and content without scripts', async ({ page, browser }) 
   await context.close();
 });
 test('lightbox keyboard and production admin page', async ({ page }) => {
-  await page.route('https://mmbiz.qpic.cn/**', (r) =>
-    r.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="gray"/></svg>',
-    }),
-  );
+  await mockArticleImages(page, 100, 100);
   await page.goto('/blog/20260926-S5g3_V/');
   const image = page.locator('.article-content img').first();
   await image.focus();

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mockClub, openClub } from './dhgt-fixtures';
+import { mockArticleImages, mockClub, openClub } from './dhgt-fixtures';
 import AxeBuilder from '@axe-core/playwright';
 const routes = [
   '/',
@@ -44,13 +44,6 @@ const sizes = [
   [3440, 1440],
   [844, 390],
 ];
-const mockImages = async (page: import('@playwright/test').Page) =>
-  page.route('https://mmbiz.qpic.cn/**', (r) =>
-    r.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="gray"/></svg>',
-    }),
-  );
 test('Paper shows its testing status before the localized progress link and respects larger text', async ({
   page,
 }) => {
@@ -91,7 +84,7 @@ test('Paper shows its testing status before the localized progress link and resp
 });
 test('viewport families, both languages and final palette contrast', async ({ page }) => {
   test.setTimeout(300_000);
-  await mockImages(page);
+  await mockArticleImages(page);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   for (const route of [...routes, ...enRoutes]) {
@@ -277,7 +270,7 @@ test('segment geometry, resizing, touch and high-density windows', async ({ brow
 test('chips, pointer depth and lightbox closing animation keep keyboard behavior', async ({
   page,
 }) => {
-  await mockImages(page);
+  await mockArticleImages(page);
   await page.goto('/blog/');
   await page.locator('[data-filter-tag="F1"]').click();
   await expect(page.locator('[data-filter-tag="F1"]')).toHaveAttribute('aria-pressed', 'true');
@@ -338,7 +331,7 @@ test('large text, script-free content and keyboard viewport keep controls reacha
   browser,
   page,
 }) => {
-  await mockImages(page);
+  await mockArticleImages(page);
   for (const route of ['/', '/projects/', '/about/', '/blog/', '/blog/20261004-b45psV/']) {
     await page.goto(route);
     for (const width of [320, 768, 1440]) {
@@ -373,6 +366,7 @@ test('large text, script-free content and keyboard viewport keep controls reacha
     viewport: { width: 390, height: 844 },
   });
   const plain = await context.newPage();
+  await mockArticleImages(plain);
   for (const route of ['/', '/projects/', '/flash/', '/blog/20261004-b45psV/']) {
     await plain.goto('http://127.0.0.1:4330' + route);
     await expect(plain.locator('main')).toBeVisible();
