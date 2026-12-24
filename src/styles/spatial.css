@@ -499,6 +499,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* 让浏览器在截取旧页面之前就知道无需生成过渡图层。 */
+  :root,
+  :root .site-header,
+  :root #main-content {
+    view-transition-name: none !important;
+  }
   [data-tilt],
   [data-tilt]::after {
     transform: none !important;

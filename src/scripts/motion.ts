@@ -262,6 +262,15 @@ function nameImage(doc: Document, navigation: PageNavigation, detail: boolean) {
   const board = image.closest<HTMLElement>('.cover-art, .art-flash, .product-visual');
   if (board) {
     name(board, 'project-board');
+    // 纸页只占两个首屏。把正文转场限定在封面区，屏幕外的作品和动态无需整页截图。
+    if (pathForLocale(navigation.project.listing, 'zh') === '/') {
+      const main = board.closest<HTMLElement>('main');
+      const cover = board.closest<HTMLElement>('.cover, .product-hero');
+      if (main && cover) {
+        name(main, 'none');
+        name(cover, 'page-content');
+      }
+    }
     // 两页都在页首时，标题也沿同一路径移动，避免两个「Flash」交叠。
     if (
       pathForLocale(navigation.project.listing, 'zh') === '/' &&
@@ -386,6 +395,8 @@ document.addEventListener('astro:before-preparation', (e) => {
     !language &&
     !!event.to.hash &&
     (listing === '/updates/' || (leavingProject && event.to.hash === '#work-' + mediaKey));
+  // 通过字标、菜单或返回链接主动打开首页时，固定在页首。历史回退保留原位置。
+  const backToTop = leavingProject && !traversing && !event.to.hash;
   let chapter = anchoredEntry ? event.to.hash.slice(1) : undefined;
   // 读者仍停在刚点过的章节时，优先对齐译文标题。已继续阅读时沿用进度。
   if (language && !traversing && event.from.hash) {
@@ -414,11 +425,12 @@ document.addEventListener('astro:before-preparation', (e) => {
     readingNote: language && !traversing && !chapter ? currentNote() : undefined,
     swapped: false,
     layers: [],
-    readingProgress: anchoredEntry
-      ? 0
-      : language && !traversing
-        ? scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
-        : undefined,
+    readingProgress:
+      anchoredEntry || backToTop
+        ? 0
+        : language && !traversing
+          ? scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
+          : undefined,
   };
   pageNavigation = navigation;
   if (pageMotionAvailable()) {

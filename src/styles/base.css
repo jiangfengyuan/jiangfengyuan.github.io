@@ -4,6 +4,10 @@
 html {
   scroll-behavior: smooth;
 }
+/* 切页时由路由恢复位置，避免上一个页面的滚动锚点把封面推离页首。 */
+html[data-astro-transition] {
+  overflow-anchor: none;
+}
 /* 切页和直达链接先落位。避免前一次平滑滚动在新页面继续，改变阅读进度。
    Tab 键移到下一组链接时，焦点环和目标也一起立即出现。 */
 html[data-astro-transition],

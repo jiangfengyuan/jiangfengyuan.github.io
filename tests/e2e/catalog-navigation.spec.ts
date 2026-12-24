@@ -70,7 +70,7 @@ test('the site wordmark, menu and project return link all bring the paper cover 
       .poll(async () => (await turns(page)).at(-1))
       .toEqual(['back', 'in', 'reverse', '0.7s', 'project']);
     await settled(page);
-    expect(await page.evaluate(() => scrollY)).toBe(0);
+    expect(await page.evaluate(() => scrollY), 'scroll after ' + action).toBe(0);
     await expect(page.locator('[style*="view-transition-name: project-"]')).toHaveCount(0);
   }
   expect(await turns(page)).toHaveLength(6);
