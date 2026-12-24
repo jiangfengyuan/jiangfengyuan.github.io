@@ -1,10 +1,30 @@
 {
   "website": {
-    "head": "86126a67a396db874e7b414fecfcbdebfd63ea91",
+    "head": "9921d5150ea8e80a256fec63f2f979c133421b90",
     "versions": [
       "316422347@2026-05-01T15:13:39Z"
     ],
     "notes": [
+      {
+        "id": "gh-website-9921d5150ea8",
+        "project": "website",
+        "date": "2026-12-24",
+        "at": "2026-12-24T13:53:57Z",
+        "kind": "brief",
+        "title": {
+          "zh": "性能",
+          "en": "Performance"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/9921d5150ea8e80a256fec63f2f979c133421b90",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
       {
         "id": "gh-website-80cb4b430b76",
         "project": "website",
