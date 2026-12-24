@@ -46,6 +46,22 @@ test('Flash keeps its links available as the caption and four platform rules dra
   expect(new Set(lines.map((line) => line.delay)).size).toBe(4);
 });
 
+test('the visible Flash caption starts even when intersection delivery is delayed', async ({
+  page,
+}) => {
+  await watchBrandMotion(page);
+  await page.addInitScript(() => {
+    const observe = IntersectionObserver.prototype.observe;
+    IntersectionObserver.prototype.observe = function (element) {
+      if (!element.closest('[data-scroll-key="flash-caption"]')) observe.call(this, element);
+    };
+  });
+  await page.setViewportSize({ width: 1200, height: 740 });
+  await page.goto('/flash/');
+  await expect(page.locator('.product-visual')).toBeInViewport();
+  await expect.poll(() => readSteps(page, 'flash-caption')).toHaveLength(1);
+});
+
 test('Cloud Republic settles the game frame and deals its three cards once', async ({ page }) => {
   await watchBrandMotion(page);
   await page.setViewportSize({ width: 1200, height: 740 });

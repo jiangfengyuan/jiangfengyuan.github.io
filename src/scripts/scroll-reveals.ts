@@ -87,36 +87,59 @@ export function initScrollReveals(signal: AbortSignal) {
     subjects.set(subject, members);
   });
   const active = new Set<Animation>();
+  function show(subject: Element, batch: Map<Element | null, number>) {
+    for (const element of subjects.get(subject) ?? []) {
+      const step = steps.get(element)!;
+      if (seen.has(step.key)) continue;
+      seen.add(step.key);
+      if (!motionAllowed()) continue;
+      const order = batch.get(step.group) ?? 0;
+      batch.set(step.group, order + 1);
+      const animation = entrance(element, step.index, duration, Math.min(order * 60, 180));
+      if (animation) {
+        active.add(animation);
+        animation.finished.catch(() => {}).finally(() => active.delete(animation));
+      }
+    }
+    subjects.delete(subject);
+  }
   const observer = new IntersectionObserver(
     (entries) => {
+      if (signal.aborted || document.hidden) return;
       // Only stagger siblings entering the same viewport together. A phone may
       // encounter a single item at a time in the same section.
       const batch = new Map<Element | null, number>();
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        for (const element of subjects.get(entry.target) ?? []) {
-          const step = steps.get(element)!;
-          if (seen.has(step.key)) continue;
-          seen.add(step.key);
-          if (document.hidden || !motionAllowed()) continue;
-          const order = batch.get(step.group) ?? 0;
-          batch.set(step.group, order + 1);
-          const animation = entrance(element, step.index, duration, Math.min(order * 60, 180));
-          if (animation) {
-            active.add(animation);
-            animation.finished.catch(() => {}).finally(() => active.delete(animation));
-          }
-        }
+        show(entry.target, batch);
       }
     },
     { threshold: 0.04 },
   );
+  // 首屏插图一旦可见就显现，避免等待首个相交回调。屏外内容继续按需观察。
+  const start = () => {
+    if (signal.aborted || document.hidden) return;
+    const batch = new Map<Element | null, number>();
+    for (const subject of subjects.keys()) {
+      if (subject.hasAttribute('data-scroll-onload')) {
+        const bounds = subject.getBoundingClientRect();
+        if (bounds.bottom > 0 && bounds.top < innerHeight && bounds.width > 0) {
+          show(subject, batch);
+          continue;
+        }
+      }
+      observer.observe(subject);
+    }
+  };
   const cancel = () => active.forEach((animation) => animation.cancel());
   document.addEventListener(
     'visibilitychange',
     () => {
-      if (document.hidden) cancel();
+      if (document.hidden) {
+        observer.disconnect();
+        cancel();
+      } else void afterPageTransition().then(start);
     },
     { signal },
   );
@@ -128,7 +151,5 @@ export function initScrollReveals(signal: AbortSignal) {
     },
     { once: true },
   );
-  void afterPageTransition().then(() => {
-    if (!signal.aborted) subjects.forEach((_, subject) => observer.observe(subject));
-  });
+  void afterPageTransition().then(start);
 }

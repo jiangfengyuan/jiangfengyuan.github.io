@@ -94,7 +94,13 @@ const platforms = [
           </a>
         </div>
       </div>
-      <div class="product-visual lavender ruled-grid" data-shared-media="flash">
+      <div
+        class="product-visual lavender ruled-grid"
+        data-shared-media="flash"
+        data-scroll-sequence
+        data-scroll-key="flash-caption"
+        data-scroll-onload
+      >
         <div class="phone">
           <img
             src={p.image}
@@ -105,7 +111,7 @@ const platforms = [
             decoding="async"
           />
         </div>
-        <span class="visual-label" data-scroll-sequence data-scroll-key="flash-caption" data-scroll-onload>
+        <span class="visual-label">
           <span class="caption-stroke" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
           <Text text={{ zh: 'Android 开发预览', en: 'ANDROID / DEVELOPMENT PREVIEW' }} />
         </span>

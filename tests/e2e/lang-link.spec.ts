@@ -42,6 +42,10 @@ for (const width of [1280, 390]) {
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto('/about/?foo=bar#contact');
       await expect(page.locator('.site-header')).toHaveAttribute('data-nav-ready', '');
+      // Initial deep links must settle before the reader can change direction.
+      // A pending smooth scroll used to continue between this click and the swap.
+      await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+      await expect(page.locator('#contact .profile-email')).toBeInViewport();
       for (const locale of ['en', 'zh-CN']) {
         await expect(page.locator('html')).not.toHaveAttribute('data-astro-transition');
         await page.evaluate(() =>
