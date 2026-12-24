@@ -3,52 +3,123 @@ on:
   push:
     branches: [main, 'codex/**']
   pull_request:
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
+    inputs:
+      rebuild_history:
+        description: Rebuild all five histories from GitHub
+        type: boolean
+        default: false
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      changes: ${{ steps.notes.outputs.changes }}
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
+      # Pushes and pull requests always build the checked-in snapshot, even during an API outage.
+      - name: Check the five public projects
+        id: notes
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FULL_HISTORY: ${{ inputs.rebuild_history }}
+        run: |
+          if [[ "$FULL_HISTORY" == "true" ]]; then
+            node scripts/updates/sync.mjs --full
+          else
+            node scripts/updates/sync.mjs
+          fi
+          if git diff --quiet -- src/data/github-updates.json; then
+            echo 'changes=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changes=true' >> "$GITHUB_OUTPUT"
+          fi
       - run: npm ci
+        if: steps.notes.outputs.changes != 'false'
       - run: npm test
+        if: steps.notes.outputs.changes != 'false'
       - run: npm audit --audit-level=moderate
+        if: steps.notes.outputs.changes != 'false'
       - run: npm run build
+        if: steps.notes.outputs.changes != 'false'
       # Browser tests gate deployment; they run against the built dist/ via scripts/serve.mjs.
       - run: npx playwright install --with-deps chromium webkit
+        if: steps.notes.outputs.changes != 'false'
       - run: npx playwright test --project=chromium --project=webkit
+        if: steps.notes.outputs.changes != 'false'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-results
           path: test-results
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: steps.notes.outputs.changes == 'true'
+        with:
+          name: project-notes
+          path: src/data/github-updates.json
+          if-no-files-found: error
+          retention-days: 1
       - uses: actions/upload-pages-artifact@v4
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.notes.outputs.changes != 'false'
         with:
           path: dist
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.changes != 'false'
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Verify the site is still at the revision we built
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
       - uses: actions/configure-pages@v5
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+  save-notes:
+    needs: [build, deploy]
+    if: github.ref == 'refs/heads/main' && needs.deploy.result == 'success' && needs.build.outputs.changes == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: project-notes
+          path: src/data
+      # Advance only the snapshot that passed tests and reached Pages. Never force-push.
+      - name: Save the published project notes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- src/data/github-updates.json
+          git commit -m 'chore: sync GitHub project notes'
+          git push origin HEAD:refs/heads/main

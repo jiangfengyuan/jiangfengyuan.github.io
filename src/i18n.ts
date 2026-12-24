@@ -130,7 +130,7 @@ export function hrefFor(href: string, locale: Locale): string {
 /** 外站链接走浏览器原生导航，避免被站内转场和预取接管。 */
 export function linkFor(path: string, locale: Locale) {
   const href = hrefFor(path, locale);
-  return href.startsWith(dhgtOrigin + '/')
+  return /^https?:\/\//i.test(href)
     ? { href, target: '_blank', rel: 'noopener noreferrer' }
     : { href };
 }

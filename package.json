@@ -7,6 +7,7 @@
     "dev": "astro dev --host 127.0.0.1",
     "build": "astro check && astro build && node scripts/check-csp-hashes.mjs",
     "preview": "astro preview --host 127.0.0.1",
+    "updates:sync": "node scripts/updates/sync.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "format": "prettier --write ."
@@ -37,6 +38,7 @@
   },
   "overrides": {
     "svgo": {
+      "css-select": "7.0.0",
       "css-what": "8.1.0"
     }
   }

@@ -206,8 +206,25 @@
     transform: none;
   }
 }
+/* 标题按文字实际宽度移动，避免沿栏宽拉伸。归档正文稍后接上。 */
+[data-notes-heading] {
+  inline-size: fit-content;
+}
+:root[data-motion='notes']::view-transition-group(notes-heading) {
+  animation-duration: var(--route-duration);
+  animation-timing-function: var(--ease);
+  z-index: 2;
+}
+:root[data-motion='notes']::view-transition-old(notes-heading),
+:root[data-motion='notes']::view-transition-new(notes-heading) {
+  object-fit: contain;
+  object-position: left center;
+}
+:root[data-motion='notes'][data-direction='forward']::view-transition-new(page-content) {
+  animation-name: project-copy-in;
+}
 /* 底板跟随主图就位，导航保持在最上层。手机外框、阴影已在截图中。 */
-:root[data-motion='project']::view-transition-group(site-navigation) {
+:root:is([data-motion='project'], [data-motion='notes'])::view-transition-group(site-navigation) {
   z-index: 4;
 }
 :root[data-motion='project']::view-transition-group(project-board),

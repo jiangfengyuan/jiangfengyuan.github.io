@@ -3,14 +3,9 @@ import Base from '../../layouts/Base.astro';
 import Text from '../Text.astro';
 import UpdateList from '../UpdateList.astro';
 import { updates } from '../../data/content';
+import { projectNames } from '../../data/project-notes';
 import '../../styles/archive-index.css';
-const filters = [
-  ['all', { zh: '全部', en: 'All' }],
-  ['flash', { zh: 'Flash 一闪', en: 'Flash 一闪' }],
-  ['republica', { zh: 'Cloud Republic', en: 'Cloud Republic' }],
-  ['website', { zh: '网站', en: 'Website' }],
-  ['dhgt', { zh: 'DHGT', en: 'DHGT' }],
-] as const;
+const filters = Object.entries({ all: { zh: '全部', en: 'All' }, ...projectNames });
 ---
 
 <Base
@@ -19,17 +14,17 @@ const filters = [
   image="/assets/social/updates.png"
   active="updates"
 >
-  <div class="container archive">
+  <div class="container archive notes-archive">
     <header class="archive-heading">
-      <h1>
-        <Text text={{ zh: '项目动态', en: 'Updates' }} />
+      <h1 data-notes-heading>
+        <Text text={{ zh: '项目动态', en: 'Project notes' }} />
       </h1>
       <div class="archive-intro">
         <p>
           <Text
             text={{
-              zh: '应用、游戏、网站与社团的开发记录，按日期排列。',
-              en: 'Dated notes on my apps, games, website and motorsport club.',
+              zh: '从第一个原型到新版本，按时间回看应用、游戏和网站的变化。',
+              en: 'Follow the apps, games and this site from their first prototypes to new releases.',
             }}
           />
         </p>

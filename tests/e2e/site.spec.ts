@@ -1,7 +1,13 @@
 import { club, mockClub, openLocalStory } from './dhgt-fixtures';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import updates from '../../src/data/updates.json' with { type: 'json' };
+import manual from '../../src/data/updates.json' with { type: 'json' };
+import github from '../../src/data/github-updates.json' with { type: 'json' };
+import { mergeNotes } from '../../src/data/project-notes';
+const updates = mergeNotes(
+  manual,
+  Object.values(github).flatMap(({ notes }) => notes),
+);
 // [zh route, en route, zh URL after switching back when it differs]
 const routes: Array<[string, string, string?]> = [
   ['/', '/en/'],

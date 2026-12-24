@@ -60,6 +60,7 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
   });
   function run(write = false, pointerSelection = false) {
     const q = (input?.value || '').trim().toLocaleLowerCase();
+    const returnToStart = write && kind === 'update' && root.getBoundingClientRect().top < 0;
     let count = 0;
     rows.forEach((row, i) => {
       const match =
@@ -79,7 +80,7 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
     if (status)
       status.textContent = localized(
         `${count} ${kind === 'blog' ? '篇文章' : '条记录'}`,
-        `${count} ${kind === 'blog' ? 'articles' : 'updates'}`,
+        `${count} ${kind === 'blog' ? 'article' : 'update'}${count === 1 ? '' : 's'}`,
       );
     if (empty) {
       empty.hidden = count !== 0;
@@ -99,12 +100,15 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
       active = pressed;
       moveIndicator(pointerSelection);
     }
+    if (returnToStart) root.scrollIntoView({ block: 'start', behavior: 'instant' });
     if (pointerSelection) animateResults(rows);
     if (write) {
       const url = new URL(location.href);
       const key = kind === 'blog' ? 'tag' : 'project';
       if (selected === 'all') url.searchParams.delete(key);
       else url.searchParams.set(key, selected);
+      if (kind === 'update' && rows.some((row) => row.hidden && row.id === url.hash.slice(1)))
+        url.hash = '';
       if (q) url.searchParams.set('q', input!.value);
       else url.searchParams.delete('q');
       history.replaceState(history.state, '', url);
@@ -119,7 +123,12 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
       ? candidate
       : (aliases && aliases.find((value) => values.includes(value))) || 'all';
     if (input) input.value = params.get('q') || '';
-    run();
+    // 旧链接中的锚点优先。即使网址同时带着另一个项目的筛选，也能读到原文。
+    const target = kind === 'update' && rows.find((row) => row.id === location.hash.slice(1));
+    if (target && selected !== 'all' && target.dataset.project !== selected) {
+      selected = target.dataset.project || 'all';
+      run(true);
+    } else run();
   }
   buttons.forEach((b) =>
     b.addEventListener(
@@ -135,6 +144,7 @@ function setup(root: HTMLElement, kind: 'blog' | 'update', signal: AbortSignal) 
   );
   input?.addEventListener('input', () => run(true), { signal });
   window.addEventListener('popstate', read, { signal });
+  if (kind === 'update') window.addEventListener('hashchange', read, { signal });
   read();
 }
 onPageLoad(init);

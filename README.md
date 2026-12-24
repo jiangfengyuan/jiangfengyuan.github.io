@@ -29,6 +29,39 @@ npm run test:e2e
 
 中文为默认语言（`/`），英文为独立静态页面（`/en/`）；语言由 URL 决定，语言切换按钮跳转到对应语言的同一页面，并保留 query 与 hash，禁用 JavaScript 时同样可用。页面输出 `hreflang` 与 canonical，sitemap 含语言互链。`site-theme` 保存主题偏好，首次跟随系统。主要内容与导航在禁用 JavaScript 时也能访问。页面间导航使用 View Transitions 淡入淡出，滚动进场动画仅在启用 JavaScript 且未开启减弱动态效果时生效。从写作列表打开文章时，文章层带骨架从右侧推入，随后标题由低处逐字浮现并上移、封面图自下而上展开、正文淡入（`src/scripts/article-open.ts`）；开启减弱动态效果时直接显示完整文章。首页、作品页的大图经构建管线生成 AVIF/WebP 多尺寸。部分交互（如主题切换、复制邮箱成功）在支持 `navigator.vibrate` 的设备上提供短振动反馈，属于渐进增强；iOS 与鸿蒙等环境待真机验证，视觉与文本反馈始终保留。非中文浏览器首次访问时显示 English hint，可一键前往英文首页或关闭，不影响默认中文内容。
 
+## GitHub 项目动态
+
+首页按日期列出五个项目各自最新的一条完整动态。[中文归档](https://jiangfengyuan.github.io/updates/) 和[英文归档](https://jiangfengyuan.github.io/en/updates/) 保留全部精选、简讯和手写记录。可以用 `?project=flash` 筛选，或用 `#flash-paper-alpha1` 直达原文。日期以北京时间为准，同日更新再按具体时间排序。
+
+| 项目 | 公开仓库 | 筛选值 |
+| --- | --- | --- |
+| Hayden 官网 | [jiangfengyuan.github.io](https://github.com/jiangfengyuan/jiangfengyuan.github.io) | `website` |
+| Flash 一闪 | [Project-FLASH](https://github.com/jiangfengyuan/Project-FLASH) | `flash` |
+| Cloud Republic | [Cloud-Republica](https://github.com/jiangfengyuan/Cloud-Republica) | `republica` |
+| OpenNook | [OpenNook](https://github.com/jiangfengyuan/OpenNook) | `opennook` |
+| MimiEnterprise | [Simulator](https://github.com/jiangfengyuan/Simulator) | `simulator` |
+
+### 怎样选取内容
+
+- `scripts/updates/sources.mjs` 固定账户、仓库和首次核对的历史边界。首轮追溯 545 条公开提交，包含官网旧历史。`milestones.mjs` 将已核对的提交映射到双语条目。
+- `github.mjs` 检查默认分支和公开版本，固定提交后分页读取。普通同步比较上一次保存的提交与当前提交，版本新增、变更或撤回时重读该仓库的历史。
+- `rules.mjs` 使用中英文规则和双语模板，`curate.mjs` 合并同一次变更的提交、合并请求和版本记录。能确认功能和结果时提供摘要，只能确认主题时保留简讯和来源。跳过维护、无明确依据的内容和机器人同步提交。测试版单独标记。页面不转贴原始提交信息，也不调用语言模型。
+- `src/data/updates.json` 由 Pages CMS 维护，原有锚点继续有效。手写条目与自动条目引用同一来源时优先显示手写条目。DHGT 保留在归档中。自动结果写入 `src/data/github-updates.json`，由 Astro 生成静态页面，访客浏览时无需请求 GitHub。
+
+### 运行与恢复
+
+```sh
+npm run updates:sync -- --dry-run
+npm run updates:sync
+npm run updates:sync -- --full
+```
+
+第一个命令只检查变化。第二个执行增量同步。调整历史条目或模板后，用第三个从头重算，再运行 `npm test` 和 `npm run build`。本地可使用环境变量 `GITHUB_TOKEN` 读取公开仓库，令牌不写入文件。
+
+[网站工作流](https://github.com/jiangfengyuan/jiangfengyuan.github.io/actions/workflows/pages.yml) 每 6 小时检查一次，计划时间为北京时间 02:17、08:17、14:17、20:17。也可以在 Actions 选择 **Run workflow**，在 `main` 手动检查，勾选 **Rebuild all five histories from GitHub** 可重算全部历史。直接推送和 PR 使用仓库内已有快照。
+
+没有内容变化时，工作流跳过构建和部署。单个项目读取失败会保留该项目上一次成功的内容，并在 Actions 中给出警告。全部不可用、首次缺失快照或全量重算不完整时停止写入。新内容通过测试、依赖审计、构建和浏览器检查后才发布到 Pages。发布成功后，仅保存快照的任务获得本站仓库写权限。如果主分支已前进，普通推送会拒绝覆盖，下一次同步会从新版本重新计算。
+
 ## Pages CMS
 
 1. 登录 [Pages CMS](https://app.pagescms.org/)，用 GitHub 授权 `jiangfengyuan/jiangfengyuan.github.io` 仓库。

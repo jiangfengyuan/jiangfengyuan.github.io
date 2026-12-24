@@ -137,7 +137,10 @@ export function animateResults(rows: HTMLElement[]) {
       animate(
         row,
         [
-          { opacity: 0.15, transform: 'translateY(8px)' },
+          {
+            opacity: 0.15,
+            transform: row.hasAttribute('data-update') ? 'none' : 'translateY(8px)',
+          },
           { opacity: 1, transform: 'none' },
         ],
         { duration: 280, delay: i * 24 },
@@ -161,6 +164,7 @@ interface PageNavigation {
   returnScroll?: number;
   language: boolean;
   chapter?: string;
+  readingNote?: { id: string; top: number };
   readingProgress?: number;
   swapped: boolean;
   layers: HTMLElement[];
@@ -197,6 +201,20 @@ function projectSelector(
   attr: 'shared-link' | 'shared-media' | 'shared-trigger',
 ) {
   return `[data-${attr}="${CSS.escape(project.key)}"]`;
+}
+
+// 首页与归档复用同一个标题。读到归档深处再返回时，避免从屏幕外拉回标题。
+function nameNotesHeading(doc: Document, navigation: PageNavigation) {
+  if (navigation.project?.key !== 'updates') return;
+  const heading = doc.querySelector<HTMLElement>('[data-notes-heading]');
+  if (!heading) return;
+  if (doc === document) {
+    const rect = heading.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= innerHeight) return;
+  }
+  heading.style.viewTransitionName = 'notes-heading';
+  navigation.layers.push(heading);
+  return heading;
 }
 
 function nameImage(doc: Document, navigation: PageNavigation, detail: boolean) {
@@ -271,6 +289,18 @@ function clearPageVisual(navigation: PageNavigation, skip = false) {
 const pageMotionAvailable = () =>
   !document.hidden && !reduce.matches && typeof document.startViewTransition === 'function';
 
+// 两种语言的单条摘要高度不同。记录顶栏下正在读的那一条，避免长归档累积偏差。
+function currentNote() {
+  const rows = document.querySelectorAll<HTMLElement>('[data-update]:not([hidden])');
+  if (!rows.length) return;
+  const line = parseFloat(getComputedStyle(rows[0]).scrollMarginTop);
+  for (const row of rows) {
+    const { top, bottom } = row.getBoundingClientRect();
+    if (top > line + 1) break;
+    if (bottom > line + 1) return { id: row.id, top };
+  }
+}
+
 function interruptPage() {
   if (pageNavigation) clearPageVisual(pageNavigation, true);
 }
@@ -313,7 +343,9 @@ document.addEventListener('astro:before-preparation', (e) => {
   // 读者仍停在刚点过的章节时，优先对齐译文标题。已继续阅读时沿用进度。
   let chapter: string | undefined;
   if (language && !traversing && event.from.hash) {
-    const target = document.querySelector<HTMLElement>('.article-content :target');
+    const target = document.querySelector<HTMLElement>(
+      '.article-content :target, .update-row:target',
+    );
     if (target) {
       const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
       const distance =
@@ -330,6 +362,7 @@ document.addEventListener('astro:before-preparation', (e) => {
     recordOrigin,
     language,
     chapter,
+    readingNote: language && !traversing && !chapter ? currentNote() : undefined,
     swapped: false,
     layers: [],
     readingProgress:
@@ -341,6 +374,8 @@ document.addEventListener('astro:before-preparation', (e) => {
   if (pageMotionAvailable()) {
     document.documentElement.dataset.direction = event.direction;
     if (language) document.documentElement.dataset.motion = 'language';
+    else if (nameNotesHeading(document, navigation))
+      document.documentElement.dataset.motion = 'notes';
     else if (nameImage(document, navigation, returning))
       document.documentElement.dataset.motion = 'project';
   }
@@ -368,6 +403,8 @@ document.addEventListener('astro:before-swap', (e) => {
   }
   root.dataset.direction = event.direction;
   if (navigation.language) root.dataset.motion = 'language';
+  else if (navigation.layers.length && nameNotesHeading(event.newDocument, navigation))
+    root.dataset.motion = 'notes';
   else if (
     navigation.layers.length &&
     nameImage(event.newDocument, navigation, !navigation.returning)
@@ -384,10 +421,16 @@ document.addEventListener('astro:before-swap', (e) => {
   );
 });
 
-function restoreReadingProgress(ratio: number, chapter?: string) {
+function restoreReadingProgress(ratio: number, { chapter, readingNote }: PageNavigation) {
   const heading = chapter && document.getElementById(chapter);
   if (heading) {
     heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+    return;
+  }
+  const note = readingNote && document.getElementById(readingNote.id);
+  if (readingNote && note && !note.hidden) {
+    const top = scrollY + note.getBoundingClientRect().top - readingNote.top;
+    window.scrollTo({ top, left: 0, behavior: 'instant' });
     return;
   }
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight);
@@ -404,7 +447,7 @@ document.addEventListener('astro:after-swap', () => {
   const ratio = navigation.readingProgress;
   if (ratio !== undefined)
     queueMicrotask(() => {
-      if (!navigation.signal.aborted) restoreReadingProgress(ratio, navigation.chapter);
+      if (!navigation.signal.aborted) restoreReadingProgress(ratio, navigation);
     });
 });
 document.addEventListener('astro:page-load', () => {
@@ -414,7 +457,7 @@ document.addEventListener('astro:page-load', () => {
   queueMicrotask(() => {
     if (navigation.signal.aborted || pageNavigation !== navigation) return;
     if (navigation.readingProgress !== undefined) {
-      restoreReadingProgress(navigation.readingProgress, navigation.chapter);
+      restoreReadingProgress(navigation.readingProgress, navigation);
       document.documentElement.style.removeProperty('scroll-behavior');
     }
     if (navigation.returning && navigation.project) {

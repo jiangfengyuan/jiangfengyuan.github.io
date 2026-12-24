@@ -7,6 +7,13 @@ const originalTargets =
   '.section-heading,.project-card,.feature,.platform-card,.update-row,.club-visual,.metric,.qr-panel';
 
 function entrance(element: HTMLElement, index: number, duration: number, delay: number) {
+  // 长归档可能直接跳到旧文，文字原位显现，保留锚点和切换语言时的阅读位置。
+  if (element.hasAttribute('data-update'))
+    return animate(element, [{ opacity: 0.78 }, { opacity: 1 }], {
+      duration: 240,
+      delay,
+      fill: 'backwards',
+    });
   let start: Keyframe = { transform: 'translateY(10px)', opacity: 0.8 };
   let end: Keyframe = { transform: 'none', opacity: 1 };
   switch (element.dataset.scrollEffect) {

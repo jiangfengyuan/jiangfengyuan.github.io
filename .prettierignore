@@ -4,3 +4,4 @@ dist
 package-lock.json
 public/assets
 src/content/posts
+src/data/github-updates.json

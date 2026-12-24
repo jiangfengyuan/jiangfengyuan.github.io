@@ -1,16 +1,21 @@
 ---
 import Text from './Text.astro';
+import Icon from './Icon.astro';
 import { updates } from '../data/content';
+import { noteKinds, projectNames } from '../data/project-notes';
+import { t } from '../locales';
 import { linkFor, type Locale } from '../i18n';
 import '../styles/dhgt-brand.css';
+interface Props {
+  items?: typeof updates;
+  filtered?: boolean;
+}
 const { items = updates, filtered = false } = Astro.props;
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
-const names: Record<string, string> = {
-  flash: 'Flash 一闪',
-  republica: 'Cloud Republic',
-  website: locale === 'zh' ? '网站' : 'Website',
-  dhgt: 'DHGT',
-};
+function noteLabel(u: (typeof updates)[number]) {
+  if (u.kind === 'manual' || u.kind === 'brief') return;
+  return u.kind === 'progress' && u.project === 'website' ? noteKinds.site : noteKinds[u.kind];
+}
 function normalize(href: string) {
   return href
     .replace(/^(flash|republica|dhgt|blog|updates)(\.html)?(?=#|$)/, '/$1/')
@@ -19,37 +24,67 @@ function normalize(href: string) {
 ---
 
 <div class="updates-list">
-  {items.map((u: (typeof updates)[number]) => (
-    <article
-      class="update-row"
-      id={u.id}
-      data-update={filtered ? '' : undefined}
-      data-project={u.project}
-    >
-      <div class="update-side">
-        <time datetime={u.date}>{u.date.replaceAll('-', '.')}</time>
-        <span class="tag">{names[u.project]}</span>
-      </div>
-      <div>
-        <h3>
-          <Text text={u.title} />
-        </h3>
-        <p>
-          <Text text={u.body} />
-        </p>
-        {u.sourceDate && (
-          <p class="source-note">
-            <Text text={{ zh: '仓库记录', en: 'Repository snapshot' }} /> · {u.sourceDate}
-          </p>
-        )}
-        <div class="inline-links">
-          {u.links.map((l) => (
-            <a class="text-link" {...linkFor(normalize(l.href), locale)}>
-              <Text text={l.label} /> <span aria-hidden="true">↗</span>
-            </a>
-          ))}
+  {items.map((u) => {
+    const label = noteLabel(u);
+    const project = projectNames[u.project];
+    return (
+      <article
+        class="update-row"
+        id={u.id}
+        data-update={filtered ? '' : undefined}
+        data-project={u.project}
+        data-note={u.kind}
+        aria-labelledby={u.id + '-title'}
+      >
+        <div class="update-side">
+          <time datetime={u.date}>{u.date.replaceAll('-', '.')}</time>
+          <span class={u.project === 'dhgt' ? 'tag' : 'update-project'}>
+            <Text text={project} />
+          </span>
+          {label && (
+            <span class="update-stage">
+              <Text text={label} />
+            </span>
+          )}
         </div>
-      </div>
-    </article>
-  ))}
+        <div class="update-copy">
+          <h3 id={u.id + '-title'}>
+            {u.kind === 'brief' && (
+              <span class="update-brief">
+                <Text text={noteKinds.brief} /> ·{' '}
+              </span>
+            )}
+            <Text text={u.title} />
+          </h3>
+          {u.body && (
+            <p>
+              <Text text={u.body} />
+            </p>
+          )}
+          {u.sourceDate && (
+            <p class="source-note">
+              <Text text={{ zh: '仓库记录', en: 'Repository snapshot' }} /> · {u.sourceDate}
+            </p>
+          )}
+          <div class="inline-links">
+            {u.links.map((l) => {
+              const attrs = linkFor(normalize(l.href), locale);
+              return (
+                <a
+                  class="text-link"
+                  {...attrs}
+                  aria-label={[t(l.label, locale), t(project, locale), t(u.title, locale)].join(
+                    ' · ',
+                  )}
+                >
+                  <Text text={l.label} />
+                  <Icon name={attrs.target ? 'external' : 'arrow'} size={15} />
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </article>
+    );
+  })}
 </div>

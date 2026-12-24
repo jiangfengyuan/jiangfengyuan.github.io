@@ -36,15 +36,31 @@ export const projectsSchema = z
   );
 export const updatesSchema = z
   .array(
-    z.object({
-      id: z.string().regex(/^[A-Za-z0-9_-]+$/),
-      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-      project: z.enum(['flash', 'republica', 'dhgt', 'website']),
-      title: localized,
-      body: localized,
-      sourceDate: z.string().nullable().optional(),
-      links: z.array(z.object({ label: localized, href: link })),
-    }),
+    z
+      .object({
+        id: z.string().regex(/^[A-Za-z0-9_-]+$/),
+        date: z.iso.date(),
+        project: z.enum(['flash', 'republica', 'dhgt', 'website', 'opennook', 'simulator']),
+        kind: z.enum(['manual', 'progress', 'release', 'preview', 'brief']).default('manual'),
+        title: localized,
+        body: localized.optional(),
+        sourceDate: z.string().nullable().optional(),
+        links: z.array(z.object({ label: localized, href: link })).min(1),
+      })
+      .refine(
+        (row) => (row.kind === 'brief' ? !row.body : !!row.body),
+        'Only briefs omit the summary',
+      )
+      .refine(
+        (row) =>
+          row.kind === 'manual' ||
+          row.links.every(({ href }) =>
+            /^https:\/\/github\.com\/jiangfengyuan\/(?:jiangfengyuan\.github\.io|Cloud-Republica|Project-FLASH|OpenNook|Simulator)\/(?:commit\/(?:[0-9a-f]{40}|[0-9a-f]{64})|pull\/[1-9]\d*|releases\/tag\/[^\s?#]+)$/.test(
+              href,
+            ),
+          ),
+        'Automated notes must cite an allowed GitHub source',
+      ),
   )
   .refine(
     (items) => new Set(items.map((u) => u.id)).size === items.length,

@@ -1,0 +1,1317 @@
+{
+  "website": {
+    "head": "eb9f595b6451afc2921c49f9e2a635630af756e3",
+    "versions": [
+      "316422347@2026-05-01T15:13:39Z"
+    ],
+    "notes": [
+      {
+        "id": "gh-website-eb9f595b6451",
+        "project": "website",
+        "date": "2026-12-12",
+        "at": "2026-12-12T12:00:56Z",
+        "kind": "progress",
+        "title": {
+          "zh": "DHGT 赛车文章迁至独立站",
+          "en": "DHGT race stories have a new home"
+        },
+        "body": {
+          "zh": "11 篇赛车文章的中英文版本都保留了原入口，旧链接会带你到社团新站。",
+          "en": "Links to all 11 stories still work in Chinese and English and now take you to the club’s own site."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/eb9f595b6451afc2921c49f9e2a635630af756e3",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-6d37ac0756d1",
+        "project": "website",
+        "date": "2026-11-29",
+        "at": "2026-11-29T08:44:48Z",
+        "kind": "brief",
+        "title": {
+          "zh": "界面设计",
+          "en": "Interface design"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/6d37ac0756d136f36b38b0bb4d203d8127de7d40",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-c82ed2e4e7a4",
+        "project": "website",
+        "date": "2026-11-07",
+        "at": "2026-11-06T16:29:00Z",
+        "kind": "progress",
+        "title": {
+          "zh": "社团页新增六种语言",
+          "en": "Six more languages for the club"
+        },
+        "body": {
+          "zh": "DHGT 页面采用新的视觉设计，并为更多读者提供本地化内容。",
+          "en": "The redesigned DHGT pages bring the club’s work to readers in six more languages."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/c82ed2e4e7a4a55c448f530eb443be61eec10951",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          },
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/pull/9",
+            "label": {
+              "zh": "合并记录",
+              "en": "Pull request"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-c3d1ea19cc8f",
+        "project": "website",
+        "date": "2026-10-25",
+        "at": "2026-10-25T06:10:50Z",
+        "kind": "brief",
+        "title": {
+          "zh": "文章打开动效修复",
+          "en": "Article transition fix"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/c3d1ea19cc8f8ee17ae8aeed76ed62ccd5cda8a9",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-d1c1ca28179b",
+        "project": "website",
+        "date": "2026-10-25",
+        "at": "2026-10-25T05:46:41Z",
+        "kind": "progress",
+        "title": {
+          "zh": "从文章列表进入正文",
+          "en": "From a headline to the story"
+        },
+        "body": {
+          "zh": "点开文章时，列表里的标题和正文页分段衔接。",
+          "en": "Opening a story now carries the headline from the list into the reading view."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/d1c1ca28179b8c100ec01da0a5d3c2597ffb2d1d",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          },
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/pull/6",
+            "label": {
+              "zh": "合并记录",
+              "en": "Pull request"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-ab971cf0c6e8",
+        "project": "website",
+        "date": "2026-10-24",
+        "at": "2026-10-24T11:11:05Z",
+        "kind": "progress",
+        "title": {
+          "zh": "切换语言，接着往下读",
+          "en": "Keep your place between languages"
+        },
+        "body": {
+          "zh": "在中英文之间切换时，页面会保留阅读进度。",
+          "en": "Switching languages keeps the page at the same point in your reading."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/ab971cf0c6e86bb08458b02c6d3d2c84759d8d65",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          },
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/pull/5",
+            "label": {
+              "zh": "合并记录",
+              "en": "Pull request"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-04e6fe5e45da",
+        "project": "website",
+        "date": "2026-10-17",
+        "at": "2026-10-17T06:50:02Z",
+        "kind": "progress",
+        "title": {
+          "zh": "英文版有了独立入口",
+          "en": "A dedicated English edition"
+        },
+        "body": {
+          "zh": "从 /en/ 进入英文版，每篇译文都有自己的链接。",
+          "en": "The English site lives at /en/, with a separate link for each translated article."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/04e6fe5e45da29217db549ccbfa2df506a6d5491",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          },
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/pull/1",
+            "label": {
+              "zh": "合并记录",
+              "en": "Pull request"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-ad42ac322293",
+        "project": "website",
+        "date": "2026-10-11",
+        "at": "2026-10-11T07:38:32Z",
+        "kind": "brief",
+        "title": {
+          "zh": "站内导航",
+          "en": "Site navigation"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/ad42ac32229348cbbb5ffb43d96d9843fea9f8b7",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-4dfd92801b7a",
+        "project": "website",
+        "date": "2026-09-30",
+        "at": "2026-09-30T11:43:40Z",
+        "kind": "progress",
+        "title": {
+          "zh": "开始在这里写文章",
+          "en": "Writing comes to the site"
+        },
+        "body": {
+          "zh": "博客有了文章列表和阅读页，也可以从微信公众号导入文章。",
+          "en": "The blog now has an index, individual reading pages and a way to import articles from WeChat."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/4dfd92801b7a57a90df1cb536584fa0964c151eb",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-0f7b061e928d",
+        "project": "website",
+        "date": "2026-08-28",
+        "at": "2026-08-28T12:00:33Z",
+        "kind": "brief",
+        "title": {
+          "zh": "移动端导航",
+          "en": "Mobile navigation"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/0f7b061e928d99a14d9b40d59c93129585f18e17",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-e17c2dd636e0",
+        "project": "website",
+        "date": "2026-08-27",
+        "at": "2026-08-27T15:24:11Z",
+        "kind": "progress",
+        "title": {
+          "zh": "东华汽车运动社加入网站",
+          "en": "A page for DHGT Motorsport"
+        },
+        "body": {
+          "zh": "导航里多了一个入口，可以直接了解社团。",
+          "en": "The site navigation now leads directly to the club’s page."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/e17c2dd636e013073ecb1cbc9400f601ad36a2d8",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-581727a74c22",
+        "project": "website",
+        "date": "2026-08-17",
+        "at": "2026-08-17T08:42:08Z",
+        "kind": "progress",
+        "title": {
+          "zh": "作品有了自己的位置",
+          "en": "A place for projects"
+        },
+        "body": {
+          "zh": "首页新增作品区，方便从个人介绍转到具体项目。",
+          "en": "A new section on the homepage brings individual projects into view."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/581727a74c2292f3644bfed39dece1c777783224",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-365a10a46e61",
+        "project": "website",
+        "date": "2026-05-03",
+        "at": "2026-05-02T16:28:05Z",
+        "kind": "progress",
+        "title": {
+          "zh": "一闪的文字飞过屏幕",
+          "en": "A moving wall of notes for Flash"
+        },
+        "body": {
+          "zh": "一闪的介绍页把手机模型换成了横向飘过的文字。",
+          "en": "A stream of floating notes replaced the phone mockup on the Flash page."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/365a10a46e61e0c206d3b372e6ef8f8406dc1401",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-f235c6426f5d",
+        "project": "website",
+        "date": "2026-05-03",
+        "at": "2026-05-02T16:05:16Z",
+        "kind": "progress",
+        "title": {
+          "zh": "整站可以切换语言和外观",
+          "en": "Two languages, two appearances"
+        },
+        "body": {
+          "zh": "从首页到作品页，都可以切换中英文和明暗主题。",
+          "en": "Language and appearance controls now work across the site, including project pages."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/f235c6426f5ddc647d5c5e2e2290eb84206f8af6",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-c9bc88c42f55",
+        "project": "website",
+        "date": "2026-05-01",
+        "at": "2026-05-01T03:45:07Z",
+        "kind": "progress",
+        "title": {
+          "zh": "第一张网页",
+          "en": "The first page"
+        },
+        "body": {
+          "zh": "最初的首页只有一句问候。",
+          "en": "The site began with a single greeting."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/c9bc88c42f55d23969962ca72d2ea54a96b5ceb1",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "flash": {
+    "head": "5a533bf4a64b63c0c2f4d75549cbbd8a6d8f4ec9",
+    "versions": [
+      "370543100@2026-08-14T11:54:44Z"
+    ],
+    "notes": [
+      {
+        "id": "gh-flash-5a533bf4a64b",
+        "project": "flash",
+        "date": "2026-11-28",
+        "at": "2026-11-28T14:11:04Z",
+        "kind": "progress",
+        "title": {
+          "zh": "Paper 首页接入资料库导航",
+          "en": "Library navigation comes to Paper"
+        },
+        "body": {
+          "zh": "在 Apple 设备上，Paper 首页与资料库共用一套导航。",
+          "en": "The Paper home screen and library share navigation on Apple devices."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/5a533bf4a64b63c0c2f4d75549cbbd8a6d8f4ec9",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-00aa3817dd83",
+        "project": "flash",
+        "date": "2026-11-21",
+        "at": "2026-11-21T15:30:16Z",
+        "kind": "progress",
+        "title": {
+          "zh": "在 Android 与 Mac 间转移 Paper 资料库",
+          "en": "Move a Paper library between Android and Mac"
+        },
+        "body": {
+          "zh": "两端都能导出资料库备份，再从另一台设备导入。",
+          "en": "A library backup exported on either platform can be imported on the other."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/00aa3817dd832a6197d59c67b2cd13020c28c2d1",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-c5b72ec88eaf",
+        "project": "flash",
+        "date": "2026-11-15",
+        "at": "2026-11-15T04:07:50Z",
+        "kind": "progress",
+        "title": {
+          "zh": "四个平台共用一套新手导览",
+          "en": "A shared introduction on four platforms"
+        },
+        "body": {
+          "zh": "在 HarmonyOS、Android、iPhone 和 Mac 上，首次使用时都可以设置辅助功能。",
+          "en": "Onboarding on HarmonyOS, Android, iPhone and Mac now includes accessibility options."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/c5b72ec88eaf2443cb73214ea151ac123b0f615c",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          },
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/pull/5",
+            "label": {
+              "zh": "合并记录",
+              "en": "Pull request"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-8c62e19648d1",
+        "project": "flash",
+        "date": "2026-11-14",
+        "at": "2026-11-14T14:48:47Z",
+        "kind": "brief",
+        "title": {
+          "zh": "分享链接与文字",
+          "en": "Sharing links and text"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/8c62e19648d1eabd0c2d46b1668e1cead4c5c7b8",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-31b833169ae5",
+        "project": "flash",
+        "date": "2026-11-07",
+        "at": "2026-11-07T04:21:21Z",
+        "kind": "progress",
+        "title": {
+          "zh": "一闪新增七种语言",
+          "en": "Seven new languages for Flash"
+        },
+        "body": {
+          "zh": "新增英语、法语、韩语、德语、俄语、阿拉伯语和日语。",
+          "en": "Flash adds English, French, Korean, German, Russian, Arabic and Japanese."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/31b833169ae5425bb33ef06c49bc07a4e66a4040",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-b7563ec8500f",
+        "project": "flash",
+        "date": "2026-11-06",
+        "at": "2026-11-06T11:10:50Z",
+        "kind": "progress",
+        "title": {
+          "zh": "从 iPhone 锁屏快速记录",
+          "en": "Capture from the iPhone Lock Screen"
+        },
+        "body": {
+          "zh": "主屏幕和锁屏新增小组件，控制中心也有了快速记录入口。",
+          "en": "Home Screen and Lock Screen widgets join a quick capture control in Control Center."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/b7563ec8500f5b32e4720896110a0bd69d60c861",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          },
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/pull/2",
+            "label": {
+              "zh": "合并记录",
+              "en": "Pull request"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-356fce42b6c1",
+        "project": "flash",
+        "date": "2026-11-06",
+        "at": "2026-11-06T11:10:50Z",
+        "kind": "progress",
+        "title": {
+          "zh": "一闪来到 iPhone",
+          "en": "Flash takes shape on iPhone"
+        },
+        "body": {
+          "zh": "首个 iPhone 原型从「此刻」开始，可以快速记下一条灵感。",
+          "en": "The first iPhone prototype opens in Now, ready to capture an idea."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/356fce42b6c104ae6cbd2f772a4dc3f150bc9d3f",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          },
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/pull/2",
+            "label": {
+              "zh": "合并记录",
+              "en": "Pull request"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-6fba4f8ff1ca",
+        "project": "flash",
+        "date": "2026-10-31",
+        "at": "2026-10-30T16:33:03Z",
+        "kind": "progress",
+        "title": {
+          "zh": "从分享菜单把内容送到一闪",
+          "en": "Send an idea to Flash from the share sheet"
+        },
+        "body": {
+          "zh": "iPhone 新增分享扩展，也可以通过聚焦搜索查找记录。",
+          "en": "An iPhone share extension accepts new material, and Spotlight indexes saved entries."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/6fba4f8ff1cac6645068d73e42b8beb39ff9ca2e",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-184ead4a3b89",
+        "project": "flash",
+        "date": "2026-10-06",
+        "at": "2026-10-06T06:23:17Z",
+        "kind": "progress",
+        "title": {
+          "zh": "在 Memory 里回顾一周",
+          "en": "A weekly report in Memory"
+        },
+        "body": {
+          "zh": "Mac 版在侧边栏加入周报，集中呈现这一周的记录。",
+          "en": "A weekly report in the Mac sidebar brings the last week’s entries together."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/184ead4a3b89e96686799f7476908a5a30fc47b4",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-6c114cfe76d7",
+        "project": "flash",
+        "date": "2026-10-05",
+        "at": "2026-10-05T13:38:26Z",
+        "kind": "progress",
+        "title": {
+          "zh": "用快捷键唤出 Mac 记录面板",
+          "en": "Capture an idea from any Mac app"
+        },
+        "body": {
+          "zh": "自定义一组全局快捷键，在浮动面板里写下想法。",
+          "en": "Choose a global keyboard shortcut to open a floating capture panel."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/6c114cfe76d74eb8844b42e55ae786d65d2066a4",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-f5697b21cb8f",
+        "project": "flash",
+        "date": "2026-10-05",
+        "at": "2026-10-05T05:31:58Z",
+        "kind": "progress",
+        "title": {
+          "zh": "在 HarmonyOS 上回看心情",
+          "en": "Mood trends on HarmonyOS"
+        },
+        "body": {
+          "zh": "记录详情支持分享，还能回看情绪趋势、设置灵感提醒。",
+          "en": "Share an entry, review mood trends or set a reminder for an idea on HarmonyOS."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/f5697b21cb8fe8939f80ed2e12a43008bf0898a4",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-b25bef689efd",
+        "project": "flash",
+        "date": "2026-09-26",
+        "at": "2026-09-26T15:05:03Z",
+        "kind": "brief",
+        "title": {
+          "zh": "回顾与辅助功能",
+          "en": "Review and accessibility"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/b25bef689efdb873a3fe048d856ac477fb77a9b0",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-462122255f34",
+        "project": "flash",
+        "date": "2026-09-18",
+        "at": "2026-09-18T14:27:36Z",
+        "kind": "progress",
+        "title": {
+          "zh": "打开「此刻」，先记下想法",
+          "en": "Quick capture in Now"
+        },
+        "body": {
+          "zh": "Android 的「此刻」把今日卡片和快速记录入口放到了首页。",
+          "en": "The Android home screen pairs a card for today with a shortcut to capture an idea."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/462122255f34a8289f4f2358b64ac8d8e7f66c4d",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-9bc0c1ad96dd",
+        "project": "flash",
+        "date": "2026-09-05",
+        "at": "2026-09-05T14:26:58Z",
+        "kind": "brief",
+        "title": {
+          "zh": "跨平台备份格式",
+          "en": "Cross-platform backup format"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/9bc0c1ad96dd4ec9b8b99f347a18df1b417cc7af",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-6c4ff53b349a",
+        "project": "flash",
+        "date": "2026-08-30",
+        "at": "2026-08-30T15:35:25Z",
+        "kind": "progress",
+        "title": {
+          "zh": "新增 HarmonyOS 原生应用",
+          "en": "A native HarmonyOS app"
+        },
+        "body": {
+          "zh": "一闪开始提供面向 HarmonyOS 手机的独立原生客户端。",
+          "en": "A dedicated native client joins the project for phones running HarmonyOS."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/6c4ff53b349a20a7623dd05e24bab6756c760390",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-992011496847",
+        "project": "flash",
+        "date": "2026-08-29",
+        "at": "2026-08-29T09:53:42Z",
+        "kind": "progress",
+        "title": {
+          "zh": "局域网备份支持配对和合并",
+          "en": "Pair devices to compare backups"
+        },
+        "body": {
+          "zh": "局域网备份增加了设备配对，可以对比两份备份的差异再合并。",
+          "en": "The local network backup workflow now pairs devices and compares changes before merging."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/992011496847bc872fe474715fd9c2a9427891cc",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-1ae0f0f3bdd8",
+        "project": "flash",
+        "date": "2026-08-14",
+        "at": "2026-08-14T14:06:20Z",
+        "kind": "progress",
+        "title": {
+          "zh": "一闪转向原生应用",
+          "en": "Flash moves to native apps"
+        },
+        "body": {
+          "zh": "项目结束了早期网页版和 Capacitor 外壳的开发，转向各平台原生应用。",
+          "en": "Work on the web app and its Capacitor shell ended as development moved to native clients."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/1ae0f0f3bdd838a3df55746206e9c3645513dd53",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "project": "flash",
+        "id": "gh-flash-release-370543100",
+        "date": "2026-08-14",
+        "at": "2026-08-14T11:54:44Z",
+        "kind": "preview",
+        "title": {
+          "zh": "首个 Android Alpha 测试包",
+          "en": "The first Android alpha"
+        },
+        "body": {
+          "zh": "一闪提供了 0.1.0 Alpha 的 Android 安装包，供早期测试。",
+          "en": "The first Android APK for Flash 0.1.0 is available for alpha testing."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/releases/tag/Android-v0.1.0-Alpha",
+            "label": {
+              "zh": "GitHub 版本记录",
+              "en": "GitHub release"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-2509daeaf5bb",
+        "project": "flash",
+        "date": "2026-08-14",
+        "at": "2026-08-14T11:48:36Z",
+        "kind": "progress",
+        "title": {
+          "zh": "在 Mac 上回看情绪变化",
+          "en": "Mood charts on Mac"
+        },
+        "body": {
+          "zh": "统计页用图表显示情绪趋势和细分情绪的分布。",
+          "en": "Charts on the statistics page show how moods change over time and which feelings recur."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/2509daeaf5bb507a21f7af9fdc46e6698cfca881",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-a9c326a252a2",
+        "project": "flash",
+        "date": "2026-08-13",
+        "at": "2026-08-13T15:31:58Z",
+        "kind": "progress",
+        "title": {
+          "zh": "在 Mac 上整理记录",
+          "en": "Browse entries on Mac"
+        },
+        "body": {
+          "zh": "Mac 版可以按日期和标签筛选记录，搜索内容，再直接编辑。",
+          "en": "On Mac, filter entries by date or tag, search their text and edit a result in place."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/a9c326a252a2cdbbf220d0dd0c6603d3ec5c9cdf",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-e9ef8ca6b8d1",
+        "project": "flash",
+        "date": "2026-07-20",
+        "at": "2026-07-20T11:18:30Z",
+        "kind": "progress",
+        "title": {
+          "zh": "Android 原生版起步",
+          "en": "A native Android app"
+        },
+        "body": {
+          "zh": "Android 开始用 Kotlin 和 Compose 构建界面，记录保存在本机数据库中。",
+          "en": "The Android app now uses Kotlin and Compose, with entries stored in a local Room database."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/e9ef8ca6b8d103f4693ff5f2ab68f4ea1e8952e7",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-ae757576997d",
+        "project": "flash",
+        "date": "2026-07-13",
+        "at": "2026-07-13T13:24:08Z",
+        "kind": "progress",
+        "title": {
+          "zh": "带走记录，也能再导回来",
+          "en": "Export and import your entries"
+        },
+        "body": {
+          "zh": "可以导入和导出数据，筛选记录，查看一段时间里的情绪统计。",
+          "en": "Entries can be exported, imported and filtered. A new view shows mood patterns over time."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/ae757576997dcff1d1b4402e0af5c2fbf44ce1bd",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-18f0e0b3412e",
+        "project": "flash",
+        "date": "2026-06-20",
+        "at": "2026-06-20T13:48:21Z",
+        "kind": "brief",
+        "title": {
+          "zh": "长列表性能",
+          "en": "Long list performance"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/18f0e0b3412ed81dbe349da10250967451378896",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-flash-0a18a1e6baef",
+        "project": "flash",
+        "date": "2026-05-30",
+        "at": "2026-05-30T12:46:34Z",
+        "kind": "progress",
+        "title": {
+          "zh": "一闪的第一个原型",
+          "en": "The first Flash prototype"
+        },
+        "body": {
+          "zh": "最早的版本已经把灵感、日志、当下的心情和日历放在了一起。",
+          "en": "The early prototype brought ideas, a journal, mood entries and a calendar together."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Project-FLASH/commit/0a18a1e6baef805ed44ca7f4df2cea91f363b360",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "republica": {
+    "head": "8bca14695e638f862eb68791a76a9cca4b5ab0b4",
+    "versions": [],
+    "notes": [
+      {
+        "id": "gh-republica-8bca14695e63",
+        "project": "republica",
+        "date": "2026-12-05",
+        "at": "2026-12-05T15:54:32Z",
+        "kind": "progress",
+        "title": {
+          "zh": "撤销出牌，用方向键选牌",
+          "en": "Undo a play and browse your hand"
+        },
+        "body": {
+          "zh": "选错了牌可以退回上一步，也能用键盘方向键在手牌间切换。",
+          "en": "Undo a move or use the arrow keys to move between cards in your hand."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Cloud-Republica/commit/8bca14695e638f862eb68791a76a9cca4b5ab0b4",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-republica-40f3030c1616",
+        "project": "republica",
+        "date": "2026-09-18",
+        "at": "2026-09-18T15:44:45Z",
+        "kind": "progress",
+        "title": {
+          "zh": "游戏完成 TypeScript 迁移",
+          "en": "The game moves to TypeScript"
+        },
+        "body": {
+          "zh": "66 张卡牌、20 个事件和存档系统都迁入新引擎，旧版引擎退役。",
+          "en": "The new engine takes over all 66 cards, 20 events and saved games from the previous implementation."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Cloud-Republica/commit/40f3030c16160de3fe3c7d5ba01bbed43d9b05a3",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-republica-a5b84ad51410",
+        "project": "republica",
+        "date": "2026-09-13",
+        "at": "2026-09-13T04:06:01Z",
+        "kind": "progress",
+        "title": {
+          "zh": "调整栖息地的建造成本",
+          "en": "Rebalancing the habitat economy"
+        },
+        "body": {
+          "zh": "不同难度下，建造栖息地和分配资源的取舍有了变化。",
+          "en": "Changes to difficulty and the habitat economy shift how players budget their resources."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Cloud-Republica/commit/a5b84ad51410e658783952b9910eedf0557d5a37",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-republica-6aac727d5632",
+        "project": "republica",
+        "date": "2026-09-12",
+        "at": "2026-09-12T05:15:15Z",
+        "kind": "brief",
+        "title": {
+          "zh": "牌局与存档快照",
+          "en": "Game sessions and save snapshots"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Cloud-Republica/commit/6aac727d563284ae21b5b335546c4262cba88366",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-republica-86699231e756",
+        "project": "republica",
+        "date": "2026-09-06",
+        "at": "2026-09-06T07:55:46Z",
+        "kind": "progress",
+        "title": {
+          "zh": "在金星云层建一座城",
+          "en": "A floating city in the clouds of Venus"
+        },
+        "body": {
+          "zh": "初版将净化云层和建造栖息地放进同一场牌局，玩家要在回合耗尽前完成两项目标。",
+          "en": "The first game asks players to purify the clouds and build habitats before they run out of turns."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Cloud-Republica/commit/86699231e756bcba8436113257cbbaf714f725e2",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "opennook": {
+    "head": "90ff6c488a951bea5f7deb0daecbeb05773060aa",
+    "versions": [],
+    "notes": [
+      {
+        "id": "gh-opennook-90ff6c488a95",
+        "project": "opennook",
+        "date": "2026-11-22",
+        "at": "2026-11-22T07:46:12Z",
+        "kind": "progress",
+        "title": {
+          "zh": "在 Mac 刘海区切换五个工作页",
+          "en": "Five workspace pages in the Mac notch"
+        },
+        "body": {
+          "zh": "工作区可以在五个页面间切换，新手导览也会记住上次看到哪一步。",
+          "en": "Switch between five workspace pages and pick up the introductory tour where you left off."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/OpenNook/commit/90ff6c488a951bea5f7deb0daecbeb05773060aa",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-opennook-2458e6f9b80a",
+        "project": "opennook",
+        "date": "2026-11-22",
+        "at": "2026-11-22T06:57:00Z",
+        "kind": "progress",
+        "title": {
+          "zh": "在屏幕顶部暂存文件",
+          "en": "A temporary shelf at the top of the Mac"
+        },
+        "body": {
+          "zh": "从访达把文件拖到屏幕顶部，再拖到其他应用，或用隔空投送分享。",
+          "en": "Drag files up from Finder, then drop them into another app or share them with AirDrop."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/OpenNook/commit/2458e6f9b80ad17b62ae57f98c4550921b042bf6",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "simulator": {
+    "head": "c46af1a98a8fed2e67bd05854e62724cbedd4bbac036186f45b41933581fe0d9",
+    "versions": [],
+    "notes": [
+      {
+        "id": "gh-simulator-c46af1a98a8f",
+        "project": "simulator",
+        "date": "2026-12-20",
+        "at": "2026-12-20T10:29:16Z",
+        "kind": "progress",
+        "title": {
+          "zh": "从广州骑楼到杭州湖埠",
+          "en": "New streetscapes across three cities"
+        },
+        "body": {
+          "zh": "广州骑楼、上海车间和杭州湖埠的三维街景有了更多细节，还可以用键盘预览开局。",
+          "en": "Explore more detailed views of Guangzhou’s arcades, Shanghai’s workshops and Hangzhou’s waterfront. The opening preview also supports the keyboard."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Simulator/commit/c46af1a98a8fed2e67bd05854e62724cbedd4bbac036186f45b41933581fe0d9",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-simulator-ca8f3cf68d3c",
+        "project": "simulator",
+        "date": "2026-12-13",
+        "at": "2026-12-13T08:49:13Z",
+        "kind": "progress",
+        "title": {
+          "zh": "检索 426 个地点的历史资料",
+          "en": "Explore the history of 426 locations"
+        },
+        "body": {
+          "zh": "新的经营界面接入地点搜索，经典的按周结算模式也保留下来。",
+          "en": "The new business view adds location search while keeping the classic weekly mode."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Simulator/commit/ca8f3cf68d3cf31ccc5815e7300eab1175b3190159f720b0f1ad4dcced69fbb7",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-simulator-d621444a04ac",
+        "project": "simulator",
+        "date": "2026-12-13",
+        "at": "2026-12-12T16:44:12Z",
+        "kind": "brief",
+        "title": {
+          "zh": "画质设置与设备检测",
+          "en": "Graphics settings and device checks"
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Simulator/commit/d621444a04ac62ea1bcfac383a4ccfa7ae25af59023403700fe9abffc0c33c27",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-simulator-3dda93c44c89",
+        "project": "simulator",
+        "date": "2026-12-12",
+        "at": "2026-12-12T14:53:02Z",
+        "kind": "progress",
+        "title": {
+          "zh": "在微缩沙盘旁翻开管理簿",
+          "en": "A miniature world and a management ledger"
+        },
+        "body": {
+          "zh": "0.4 把微缩沙盘和管理簿带进原生客户端。",
+          "en": "The native client in version 0.4 pairs a miniature world with a management ledger."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Simulator/commit/3dda93c44c8942ecd4aac90593fdc3c911fe75999227f477e5b8453ccd68f28a",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-simulator-6bde0bfed5fc",
+        "project": "simulator",
+        "date": "2026-12-12",
+        "at": "2026-12-12T08:00:33Z",
+        "kind": "progress",
+        "title": {
+          "zh": "走进自己的企业园区",
+          "en": "Step inside the company campus"
+        },
+        "body": {
+          "zh": "在 0.3.0 的园区里，可以进入办公楼和部门，再切换到城市与世界地图。",
+          "en": "The 0.3.0 campus connects offices and departments to city and world maps."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Simulator/commit/6bde0bfed5fc6e5488a56507862a44bcf791a11d9b4d9aa45eda82babfac935e",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-simulator-bfd708f1fdd9",
+        "project": "simulator",
+        "date": "2026-12-12",
+        "at": "2026-12-12T06:22:47Z",
+        "kind": "progress",
+        "title": {
+          "zh": "从单家企业到集团经营",
+          "en": "From one business to a group"
+        },
+        "body": {
+          "zh": "0.2.1 加入集团管理界面，在每轮结束时汇总经营结果。",
+          "en": "Version 0.2.1 adds group management and reports results at the end of each round."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Simulator/commit/bfd708f1fdd9bbe603d6e974a44390a463e3c8cc669f0502918027c83f32ef67",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-simulator-fdcb2fd134dd",
+        "project": "simulator",
+        "date": "2026-12-11",
+        "at": "2026-12-11T13:51:14Z",
+        "kind": "progress",
+        "title": {
+          "zh": "按周经营一家企业",
+          "en": "Run a business one week at a time"
+        },
+        "body": {
+          "zh": "首个可玩的版本提供多个行业选择，每周结算一次经营结果。",
+          "en": "The first playable version offers a choice of industries and settles the results each week."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/Simulator/commit/fdcb2fd134ddb5758d0d012bf63c5a54b1dfa4506520da24e9a15895893a7cb9",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

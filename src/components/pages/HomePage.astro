@@ -7,7 +7,7 @@ import Icon from '../Icon.astro';
 import ProjectCard from '../ProjectCard.astro';
 import PostList from '../PostList.astro';
 import UpdateList from '../UpdateList.astro';
-import { profile, projects, updates, publishedPosts } from '../../data/content';
+import { profile, projects, homeUpdates, publishedPosts } from '../../data/content';
 import { hrefFor, type Locale } from '../../i18n';
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const flash = projects.find((project) => project.id === 'flash')!;
@@ -122,15 +122,15 @@ const cover = flash.image === '/assets/flash/home.webp'
     <section class="portfolio-band" aria-labelledby="updates-heading" data-scroll-sequence="portfolio" data-scroll-key="updates">
       <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>
       <div class="folio-heading">
-        <h2 id="updates-heading">
+        <h2 id="updates-heading" data-notes-heading>
           <Text text={{ zh: '项目动态', en: 'Project notes' }} />
         </h2>
-        <a class="folio-link" href={hrefFor('/updates/', locale)}>
+        <a class="folio-link" data-shared-link="updates" href={hrefFor('/updates/', locale)}>
           <Text text={{ zh: '全部动态', en: 'All updates' }} />
           <Icon size={16} />
         </a>
       </div>
-      <UpdateList items={updates.slice(0, 2)} />
+      <UpdateList items={homeUpdates} />
     </section>
     <section id="about" class="portfolio-band last-band" data-scroll-sequence data-scroll-key="about">
       <span class="folio-rule" aria-hidden="true" data-scroll-step data-scroll-effect="line"></span>

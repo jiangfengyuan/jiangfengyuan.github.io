@@ -11,6 +11,12 @@
   align-items: start;
   padding-block: clamp(1.75rem, 3.5vw, 3rem) var(--section-space);
 }
+.notes-archive .archive-intro p {
+  text-wrap: balance;
+}
+.notes-archive .archive-layout {
+  scroll-margin-top: var(--header-offset);
+}
 .archive-tools.filter-bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -33,6 +39,12 @@
 }
 .archive-results > h2 {
   margin-bottom: 1rem;
+}
+@media (min-width: 52.0625rem) and (min-height: 40rem) {
+  :root:not([data-segmented]) .notes-archive .archive-tools {
+    position: sticky;
+    top: var(--header-offset);
+  }
 }
 .archive-results :is(.post-row, .update-row) {
   padding-block: clamp(1.5rem, 3vw, 2.5rem);
