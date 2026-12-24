@@ -317,10 +317,14 @@ function currentNote() {
   const rows = document.querySelectorAll<HTMLElement>('[data-update]:not([hidden])');
   if (!rows.length) return;
   const line = parseFloat(getComputedStyle(rows[0]).scrollMarginTop);
+  // 布局坐标有小数，WebKit 的滚动位置可能只保留整数。换语种时把紧贴
+  // 顶栏的行重新对齐，避免两次舍入后把上一条误认成正在阅读的动态。
+  const tolerance = 2;
   for (const row of rows) {
     const { top, bottom } = row.getBoundingClientRect();
-    if (top > line + 1) break;
-    if (bottom > line + 1) return { id: row.id, top };
+    if (top > line + tolerance) break;
+    if (bottom > line + tolerance)
+      return { id: row.id, top: Math.abs(top - line) <= tolerance ? line : top };
   }
 }
 
@@ -509,7 +513,7 @@ function restoreReadingProgress(ratio: number, { chapter, readingNote }: PageNav
   }
   const note = readingNote && document.getElementById(readingNote.id);
   if (readingNote && note && !note.hidden) {
-    const top = scrollY + note.getBoundingClientRect().top - readingNote.top;
+    const top = Math.round(scrollY + note.getBoundingClientRect().top - readingNote.top);
     window.scrollTo({ top, left: 0, behavior: 'instant' });
     return;
   }

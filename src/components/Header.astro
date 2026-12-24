@@ -149,9 +149,11 @@ const menus: Record<string, Group[]> = {
       ))}
     </nav>
     <div class="nav-tools">
+      {/* 目标随筛选和锚点改变。切换后指针仍在同一位置，无需自动抓取刚离开的页面。 */}
       <a
         class="icon-button lang-toggle"
         href={langHref}
+        data-astro-prefetch="false"
         data-lang-link
         data-lang-toggle
         data-lang-static={isNotFound ? '' : undefined}

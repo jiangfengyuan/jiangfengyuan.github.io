@@ -114,8 +114,11 @@ test('mobile filters survive a language switch and reload without shifting off-s
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }
   const before = await rows.count();
-  await page.locator('[data-lang-toggle]').click();
+  const language = page.locator('[data-lang-toggle]');
+  await expect(language).toHaveAttribute('data-astro-prefetch', 'false');
+  await language.click();
   await expect(page).toHaveURL(/\/en\/updates\/\?via=homepage&project=opennook$/);
+  await expect(language).toHaveAttribute('href', '/updates/?via=homepage&project=opennook');
   await expect(page.locator('[data-result-count]')).toHaveText(before + ' updates');
   await page.reload();
   await expect(rows).toHaveCount(before);
@@ -196,7 +199,8 @@ test('the entry under the header stays in place in translated long and filtered 
     await note.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
     const top = () => note.evaluate((el) => el.getBoundingClientRect().top);
     const y = await top();
-    for (const lang of ['en', 'zh-CN']) {
+    // 再往返一次，确认小数像素没有逐次累积到相邻记录上。
+    for (const lang of ['en', 'zh-CN', 'en', 'zh-CN']) {
       await page.locator('[data-lang-toggle]').click();
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('html')).not.toHaveAttribute('data-motion');
