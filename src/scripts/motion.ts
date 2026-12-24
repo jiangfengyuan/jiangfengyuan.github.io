@@ -340,8 +340,12 @@ document.addEventListener('astro:before-preparation', (e) => {
     const target = entryOrigin();
     if (target?.listing === from && target.detail === to) project = target;
   }
+  // 从产品页进入长归档时，先定位旧文再取转场快照。避免 WebKit 在换页途中
+  // 中断跨越几十条动态的平滑滚动。后退和前进依旧交给历史记录恢复。
+  const noteLink =
+    !traversing && !language && !!event.to.hash && pathForLocale(to, 'zh') === '/updates/';
+  let chapter = noteLink ? event.to.hash.slice(1) : undefined;
   // 读者仍停在刚点过的章节时，优先对齐译文标题。已继续阅读时沿用进度。
-  let chapter: string | undefined;
   if (language && !traversing && event.from.hash) {
     const target = document.querySelector<HTMLElement>(
       '.article-content :target, .update-row:target',
@@ -365,8 +369,9 @@ document.addEventListener('astro:before-preparation', (e) => {
     readingNote: language && !traversing && !chapter ? currentNote() : undefined,
     swapped: false,
     layers: [],
-    readingProgress:
-      language && !traversing
+    readingProgress: noteLink
+      ? 0
+      : language && !traversing
         ? scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
         : undefined,
   };

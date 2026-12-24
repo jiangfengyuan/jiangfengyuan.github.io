@@ -148,6 +148,40 @@ test('a saved note wins over a stale filter, changing projects clears its hash',
   await expect(page.locator('#flash-paper-alpha1')).toBeHidden();
 });
 
+test('product links land on the original note after a large-text page swap', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const [product, id] of [
+    ['flash', 'flash-paper-alpha1'],
+    ['republica', 'republica-progress'],
+  ]) {
+    for (const prefix of ['', '/en']) {
+      await page.goto(prefix + '/' + product + '/');
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+      });
+      const url = prefix + '/updates/#' + id;
+      await page
+        .locator('a[href="' + url + '"]')
+        .first()
+        .click();
+      await expect(page).toHaveURL(url);
+      await expect(page.locator('.archive-results')).toBeVisible();
+      await expect(page.locator('html')).not.toHaveAttribute('data-astro-transition');
+      const target = page.locator('#' + id);
+      await expect(target).toBeInViewport();
+      await expect
+        .poll(() =>
+          target.evaluate((el) =>
+            Math.abs(
+              el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop),
+            ),
+          ),
+        )
+        .toBeLessThan(2);
+    }
+  }
+});
+
 test('the entry under the header stays in place in translated long and filtered archives', async ({
   page,
 }) => {
