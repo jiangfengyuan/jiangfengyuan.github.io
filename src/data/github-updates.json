@@ -1,10 +1,58 @@
 {
   "website": {
-    "head": "eb9f595b6451afc2921c49f9e2a635630af756e3",
+    "head": "ff44e52e24aac7763b2885e550585b6c0994de1a",
     "versions": [
       "316422347@2026-05-01T15:13:39Z"
     ],
     "notes": [
+      {
+        "id": "gh-website-b7e298f00e0c",
+        "project": "website",
+        "date": "2026-12-24",
+        "at": "2026-12-24T02:52:18Z",
+        "kind": "progress",
+        "title": {
+          "zh": "五个项目的进展，汇在一处",
+          "en": "One place to follow five projects"
+        },
+        "body": {
+          "zh": "首页列出各项目的最新精选。打开「全部动态」，可以按项目回看早期里程碑。",
+          "en": "Find the latest highlight from each project on the homepage, or filter all updates to trace its history."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/b7e298f00e0cfa228f41a125319c3feaa19f1879",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gh-website-aab92953f9da",
+        "project": "website",
+        "date": "2026-12-24",
+        "at": "2026-12-23T18:34:49Z",
+        "kind": "progress",
+        "title": {
+          "zh": "像翻过一页纸一样进入作品",
+          "en": "A page turn between projects"
+        },
+        "body": {
+          "zh": "首页与作品页之间新增纸页衔接，开启减少动态效果时会直接切换。",
+          "en": "A paper transition connects the homepage and project pages. Reduced motion skips the effect."
+        },
+        "links": [
+          {
+            "href": "https://github.com/jiangfengyuan/jiangfengyuan.github.io/commit/aab92953f9dad084d821ad17df7a066f0724207f",
+            "label": {
+              "zh": "GitHub 来源",
+              "en": "GitHub source"
+            }
+          }
+        ]
+      },
       {
         "id": "gh-website-eb9f595b6451",
         "project": "website",
