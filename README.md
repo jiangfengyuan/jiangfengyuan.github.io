@@ -95,6 +95,15 @@ npm run updates:sync -- --full
 
 GitHub 仓库 **Settings → Pages → Build and deployment → Source** 使用 **GitHub Actions**。推送 `main` 后运行 `.github/workflows/pages.yml`，执行依赖安装、内容测试、类型检查和静态构建，再发布 `dist/`。PR 仅构建，不部署。
 
+### 独立域名同步
+
+每次发布前，工作流会测试同步程序，并把已通过浏览器检查的公开静态文件打包。阿里云个人站通过 HTTPS 读取[版本清单](https://jiangfengyuan.github.io/hayden-release/latest.json)，按需下载对应的 ZIP。清单随 Pages 上线，包含构建批次、提交号、文件数和 SHA-256。没有变化的定时检查不会生成新包。
+
+- 在目标 Ubuntu 服务器首次接入时，先核对旧站根目录、首页指纹和 `webdeploy` 归属，再从同一提交的 `deploy/` 目录运行 `python3 -I hayden_sync.py check` 和 `sudo bash install-hayden.sh`。首次切换保留原站备份，安装程序不会改写 DNS、Nginx 或证书。
+- 安装后 `hayden-site-sync.timer` 每 5 分钟检查已发布版本。验收覆盖根域名与 www 的中英文目录、首页、动态和旧社团跳转。查看运行结果可执行 `sudo journalctl -u hayden-site-sync.service -n 20 --no-pager`。紧急更新可执行 `sudo systemctl start hayden-site-sync.service`。
+- 暂停更新用 `sudo systemctl disable --now hayden-site-sync.timer`。若有上一版可回退，待当前同步结束后执行 `sudo -u webdeploy python3 -I /usr/local/lib/hayden-site-sync/hayden_sync.py rollback`。若要恢复第一次接入前的整站目录，确认备份后执行 `sudo /usr/local/lib/hayden-site-sync/install-hayden.sh restore`。
+- 日常同步只更新静态内容。服务器程序由管理员单独维护。仓库中修改安装程序不会在服务器上自动执行。
+
 回滚基线：`2ca3906`（原生 HTML/CSS/JS 旧站）。重构后的回滚使用先前成功构建的 Astro 提交；需要回到旧站时，恢复该提交并将 Pages Source 改回 branch/main。
 
 ## 内容与图片依据

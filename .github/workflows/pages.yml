@@ -77,6 +77,12 @@ jobs:
           path: src/data/github-updates.json
           if-no-files-found: error
           retention-days: 1
+      # 同一次 Pages 发布携带静态包，阿里云只读取成功上线的版本。
+      - name: Package the public website for hayden-max.cn
+        if: github.ref == 'refs/heads/main' && steps.notes.outputs.changes != 'false'
+        run: |
+          python3 -B deploy/test_hayden_sync.py
+          python3 -I deploy/hayden_sync.py package
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && steps.notes.outputs.changes != 'false'
         with:
